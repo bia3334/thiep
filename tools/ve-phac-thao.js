@@ -15,6 +15,9 @@ const path = require('path');
 const W = 900, H = 1280;
 const INK = '#3B4560';
 const GAI = { x: 425, y: 350, s: 1.12 }; // vị trí + cỡ cô gái trong tranh
+// Nét mặt: true = vẽ mắt, chân mày, mũi, môi theo ảnh owner gửi ngày 01/12.
+//          false = mặt cũ không vẽ mắt (chỉ má hồng và nụ cười nhỏ).
+const NET_MAT = false;
 const MT = { x: 250, y: 522 }; // mặt trời lặn, vừa chạm dãy núi bên trái
 
 /* ---------- số ngẫu nhiên có hạt giống (để lần nào vẽ cũng ra y hệt) ---------- */
@@ -444,51 +447,78 @@ function boHoa() {
 }
 
 /* ============================================================
-   VÁY (hai phương án, bấm nút để đổi)
+   ĐẦM VÀNG BƠ (theo ảnh owner gửi ngày 01/12)
+   Cổ tim, thân ôm phủ ren thêu hoa nhỏ, hai đường may dọc.
+   Vai bên trái tranh: dây mảnh thắt nơ xanh. Vai bên phải tranh: bèo nhún, vẽ riêng ở beoVai()
+   vì phải nằm trên cánh tay. Chân váy xoè chữ A, lớp voan mỏng phủ ngoài dài hơn lớp lót.
+   Không dùng R() ở đây để không làm xê dịch cây cỏ của các cảnh.
    ============================================================ */
-function vienRen(y0, dy) {
-  // viền ren chân váy: dải trắng lượn vỏ sò
-  const p0 = [-90, y0], p1 = [-44, y0 + 11], p2 = [44, y0 + 11], p3 = [90, y0];
-  const N = 11;
-  let d = `M${P(p0)} C${P(p1)} ${P(p2)} ${P(p3)}`;
-  const pts = [];
-  for (let i = 0; i <= N; i++) pts.push(cubic(p0, p1, p2, p3, i / N));
-  d += ` L${f(pts[N][0] + 1)},${f(pts[N][1] + dy)}`;
-  for (let i = N - 1; i >= 0; i--) {
-    const a = pts[i + 1], b = pts[i];
-    d += ` Q${f((a[0] + b[0]) / 2)},${f((a[1] + b[1]) / 2 + dy + 11)} ${f(b[0] - (i === 0 ? 1 : 0))},${f(b[1] + dy)}`;
+const DAM = { c: '#F7EBB4', sh: '#E6D28A', hi: '#FFF8DC', ren: '#FFFDF3', chi: '#D8C27E', no: '#4A6FB0', noDam: '#34528C' };
+
+function hoaRen(x, y, r) {
+  // một bông ren thêu: năm cánh tròn nhỏ quanh nhuỵ
+  let s = '';
+  for (let k = 0; k < 5; k++) {
+    const a = (k * 72 - 90) * Math.PI / 180;
+    s += `<circle cx="${f(x + Math.cos(a) * r)}" cy="${f(y + Math.sin(a) * r)}" r="${f(r * 0.62)}"/>`;
   }
-  d += 'Z';
-  let s = `<path class="n nh" d="${d}" fill="#FFFFFF"/>`;
-  for (let i = 0; i < N; i++) {
-    const a = pts[i], b = pts[i + 1];
-    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
-    s += `<circle cx="${f(mx)}" cy="${f(my + dy * 0.55)}" r="2.6" fill="none" stroke="#AFC3DC" stroke-width="1"/>`
-      + `<path d="M${f(mx - 5)},${f(my + dy * 0.2)} q5,-4 10,0" fill="none" stroke="#AFC3DC" stroke-width="1"/>`;
-  }
-  return s;
+  return `<g fill="${DAM.ren}" stroke="${DAM.chi}" stroke-width=".7">${s}</g><circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 0.4)}" fill="${DAM.chi}"/>`;
 }
 
-function vayLua() {
-  const c = '#C3DBF3', sh = '#A3C4E8', hi = '#E8F2FC';
-  let s = '<g id="vay-lua">';
-  s += `<path d="M-38,146 L-45,197 M38,146 L45,197" fill="none" stroke="${INK}" stroke-width="4.8" stroke-linecap="round"/>`;
-  s += `<path d="M-38,146 L-45,197 M38,146 L45,197" fill="none" stroke="${hi}" stroke-width="2.4" stroke-linecap="round"/>`;
-  const than = 'M-45,195 C-56,204 -68,212 -73,224 C-71,252 -60,280 -56,304 C-66,340 -82,380 -86,424 L-90,478 C-44,489 44,489 90,478 L86,424 C82,380 66,340 56,304 C60,280 71,252 73,224 C68,212 56,204 45,195 L5,247 Q0,253 -5,247 Z';
+function vayVang() {
+  const { c, sh, hi, ren, chi, no, noDam } = DAM;
+  let s = '<g id="vay-vang">';
+  // dây mảnh bên trái tranh
+  const day = 'M-40,147 C-44,165 -49,184 -53,203';
+  s += `<path d="${day}" fill="none" stroke="${INK}" stroke-width="4.2" stroke-linecap="round"/><path d="${day}" fill="none" stroke="${hi}" stroke-width="2.2" stroke-linecap="round"/>`;
+  // lớp lót: thân cổ tim + chân váy chữ A
+  const than = 'M-73,224 C-72,207 -64,197 -52,198 C-36,200 -16,210 -4,229 Q0,235 4,229 C16,210 36,200 52,198 C64,197 72,207 73,224'
+    + ' C71,252 60,280 56,304 C66,340 82,380 86,424 L88,466 C44,476 -44,476 -88,466 L-86,424 C-82,380 -66,340 -56,304 C-60,280 -71,252 -73,224 Z';
   s += `<path class="n" fill="${c}" d="${than}"/>`;
   // mảng tối bên phải (nắng chiếu từ trái)
-  s += `<path fill="${sh}" opacity=".75" d="M14,252 C34,300 46,380 42,486 C60,484 78,481 90,478 L86,424 C82,380 66,340 56,304 C60,280 71,252 73,224 C60,236 34,250 14,252Z"/>`;
-  // vệt sáng lụa
-  s += `<path fill="${hi}" opacity=".85" d="M-56,330 C-66,380 -74,430 -76,474 L-62,478 C-60,430 -54,380 -46,332Z"/>`;
-  s += `<path fill="${hi}" opacity=".8" d="M-62,226 C-56,246 -40,254 -24,250 C-38,244 -48,232 -52,212Z"/>`;
-  // đường ráp dưới ngực + nụ hồng nhỏ
-  s += `<path class="nm" d="M-71,238 C-44,264 -14,258 0,251 C14,258 44,264 71,238"/>`;
-  s += `<circle cx="0" cy="251" r="4" fill="#F2A9B5" stroke="${INK}" stroke-width="1"/>`;
-  // vạt đắp chéo
-  s += `<path fill="${sh}" opacity=".5" d="M-88,452 C-38,446 32,420 85,386 L86,400 C34,432 -36,458 -89,466Z"/>`;
-  s += `<path class="nm" d="M-88,452 C-38,446 32,420 85,386"/>`;
-  s += `<g class="vay-gio">${vienRen(478, 20)}</g>`;
+  s += `<path fill="${sh}" opacity=".7" d="M18,250 C36,300 46,380 42,472 C60,470 76,468 88,466 L86,424 C82,380 66,340 56,304 C60,280 71,252 73,224 C60,236 38,248 18,250Z"/>`;
+  // ren thêu phủ thân trên
+  const hoa = [[-58, 226], [-40, 222], [-22, 236], [22, 236], [40, 222], [58, 226],
+    [-62, 250], [-46, 246], [-30, 254], [-12, 250], [12, 250], [30, 254], [46, 246], [62, 250],
+    [-54, 272], [-38, 270], [-20, 276], [0, 268], [20, 276], [38, 270], [54, 272],
+    [-46, 294], [-28, 292], [-10, 298], [10, 298], [28, 292], [46, 294]];
+  for (const [x, y] of hoa) s += hoaRen(x, y, 3.6);
+  s += `<g stroke="${chi}" stroke-width=".9" fill="none" opacity=".8">`
+    + '<path d="M-58,226 q8,-6 18,-4 M-22,236 q-6,-10 -18,-14 M22,236 q6,-10 18,-14 M58,226 q-8,-6 -18,-4"/>'
+    + '<path d="M-62,250 q8,6 16,-4 M-30,254 q8,4 18,-4 M30,254 q-8,4 -18,-4 M62,250 q-8,6 -16,-4"/>'
+    + '<path d="M-54,272 q8,6 16,-2 M-20,276 q10,4 20,-8 M20,276 q-10,4 -20,-8 M54,272 q-8,6 -16,-2"/>'
+    + '<path d="M-46,294 q9,4 18,-2 M-10,298 q10,4 20,0 M46,294 q-9,4 -18,-2"/></g>';
+  // viền ren ôm theo cổ tim
+  const co = 'M-73,224 C-72,207 -64,197 -52,198 C-36,200 -16,210 -4,229 Q0,235 4,229 C16,210 36,200 52,198 C64,197 72,207 73,224';
+  s += `<path d="${co}" fill="none" stroke="${ren}" stroke-width="6" stroke-linecap="round"/>`;
+  s += `<path d="${co}" fill="none" stroke="${chi}" stroke-width="1.1" stroke-dasharray="1.6 3.2" transform="translate(0,4)"/>`;
+  s += `<path class="n nh" d="${co}" fill="none"/>`;
+  // hai đường may dọc + đường ráp eo
+  s += `<path class="nm" d="M-30,234 C-34,258 -36,282 -34,306 M30,234 C34,258 36,282 34,306 M-56,304 C-20,313 20,313 56,304"/>`;
+  // nếp xoè của lớp lót
+  s += `<path d="M-24,316 C-32,370 -40,420 -44,470 M24,316 C30,370 38,420 42,470 M0,314 C-2,370 -2,420 0,474" fill="none" stroke="${sh}" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>`;
+  s += `<path fill="${hi}" opacity=".8" d="M-54,330 C-64,380 -72,428 -74,468 L-62,470 C-60,428 -54,380 -46,332Z"/>`;
+  // lớp voan mỏng phủ ngoài, gấu dài hơn lớp lót và bay theo gió
+  const voan = 'M-58,316 C-70,356 -84,400 -90,440 L-95,487 Q-71,494 -47,488 Q-24,495 0,489 Q24,495 47,488 Q71,494 95,487 L90,440 C84,400 70,356 58,316 C20,326 -20,326 -58,316Z';
+  s += `<g class="vay-gio"><path d="${voan}" fill="${c}" fill-opacity=".55" stroke="${INK}" stroke-width="1.4" stroke-opacity=".6" stroke-linejoin="round"/>`
+    + `<path d="M-36,330 C-46,390 -56,440 -60,490 M36,330 C46,390 54,440 58,490 M-14,326 C-18,390 -22,440 -24,492 M14,326 C18,390 22,440 24,492" fill="none" stroke="${hi}" stroke-width="1.6" stroke-linecap="round" opacity=".75"/></g>`;
+  // nơ xanh nhỏ trên dây mảnh
+  s += `<g transform="translate(-49,184) rotate(-14)">`
+    + lac(`<path class="n nh" fill="${no}" d="M-2,2 L-7,15 L-3,13 L-1,16Z M2,2 L7,15 L3,13 L1,16Z"/>`, 0, 0, -8, 0.3)
+    + `<path class="n nh" fill="${no}" d="M0,0 C-6,-9 -15,-8 -15,0 C-15,8 -6,9 0,0Z M0,0 C6,-9 15,-8 15,0 C15,8 6,9 0,0Z"/>`
+    + `<path d="M-11,-2 q3,-3 7,-1 M11,-2 q-3,-3 -7,-1" fill="none" stroke="#7E9AD0" stroke-width="1.2" stroke-linecap="round"/>`
+    + `<circle r="3.4" fill="${noDam}" stroke="${INK}" stroke-width="1.1"/></g>`;
   return s + '</g>';
+}
+
+function beoVai() {
+  // bèo nhún phủ vai bên phải tranh: mép trong chạy theo dây áo, mép ngoài lượn sóng, vài nếp gấp toả ra
+  const { c, sh, hi } = DAM;
+  let s = `<path class="n nh" fill="${c}" d="M38,146 C44,166 49,184 53,202 Q62,212 72,206 Q84,212 88,198 Q100,192 92,178 Q100,164 86,158 Q82,144 68,148 Q56,138 38,146Z"/>`;
+  s += `<path fill="${sh}" opacity=".75" d="M60,200 Q72,206 80,204 Q88,200 88,198 Q98,190 92,178 C84,186 72,194 60,200Z"/>`;
+  s += `<path d="M46,172 C58,170 74,166 88,160 M50,186 C62,186 78,184 92,178 M52,198 C62,200 70,204 72,206 M44,158 C54,154 62,150 68,148" fill="none" stroke="${INK}" stroke-width="1.1" stroke-linecap="round" opacity=".55"/>`;
+  s += `<path d="M48,164 C58,160 70,156 80,152" fill="none" stroke="${hi}" stroke-width="2" stroke-linecap="round" opacity=".9"/>`;
+  return lac(s, 44, 150, -4, 0.5);
 }
 
 /* ============================================================
@@ -580,8 +610,47 @@ function thoTruoc() {
 }
 
 /* ============================================================
-   CÔ GÁI (không vẽ mắt) — gốc toạ độ: đỉnh đầu, trục giữa người
+   CÔ GÁI. Gốc toạ độ: đỉnh đầu, trục giữa người. Nét mặt bật tắt bằng NET_MAT.
    ============================================================ */
+/* ---------- nét mặt cô gái (vẽ theo ảnh, giữ nét tay mềm như phần còn lại của tranh) ----------
+   Mắt nâu sẫm, mí trên đậm hơi rủ ở đuôi cho hiền, chân mày ngang mảnh nằm dưới lớp mái thưa,
+   mũi nhỏ chỉ một nét cong, môi đầy màu hồng san hô hơi mỉm, má hồng đánh dưới mắt.
+   Toạ độ theo khung đầu của coGai(): mặt rộng từ -42 tới 42, mái thưa phủ tới khoảng y = 50. */
+function mat(cx, cy, d) {
+  // d = -1: mắt bên trái tranh, đuôi mắt hướng sang trái; d = 1: ngược lại
+  const trong = [cx - d * 8, cy + 0.6], ngoai = [cx + d * 9.2, cy + 1];
+  const vien = `M${P(trong)} Q${f(cx - d)},${cy - 10} ${P(ngoai)} Q${cx},${cy + 7} ${P(trong)}Z`;
+  const id = d < 0 ? 'mat-trai' : 'mat-phai';
+  let s = `<clipPath id="${id}"><path d="${vien}"/></clipPath>`;
+  s += `<path d="${vien}" fill="#FFFDF8"/>`;
+  s += `<g clip-path="url(#${id})"><ellipse cx="${cx + d * 0.4}" cy="${cy - 0.2}" rx="5.2" ry="5.8" fill="#3B2520"/>`
+    + `<ellipse cx="${cx + d * 0.4}" cy="${cy + 2}" rx="3.6" ry="2.8" fill="#6A4234" opacity=".55"/>`
+    + `<path d="M${P(trong)} Q${f(cx - d)},${cy - 10} ${P(ngoai)}" fill="none" stroke="#3B2520" stroke-width="3" opacity=".25"/></g>`;
+  s += `<circle cx="${cx - 1.6}" cy="${cy - 2}" r="1.8" fill="#FFFFFF"/><circle cx="${cx + 2}" cy="${cy + 2.2}" r=".85" fill="#FFFFFF" opacity=".85"/>`;
+  // mí trên đậm + đuôi mắt hất nhẹ, mí dưới mảnh ở nửa ngoài, nếp mí mờ phía trên
+  s += `<path d="M${P(trong)} Q${f(cx - d)},${cy - 10} ${P(ngoai)} l${d * 2.4},1.4" fill="none" stroke="#2E2230" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`;
+  s += `<path d="M${f(cx + d * 1)},${f(cy + 4.3)} Q${f(cx + d * 6.4)},${f(cy + 4)} ${f(cx + d * 9)},${f(cy + 1.4)}" fill="none" stroke="#8B5A4A" stroke-width=".9" stroke-linecap="round" opacity=".7"/>`;
+  s += `<path d="M${f(cx - d * 4.8)},${f(cy - 6.4)} Q${f(cx + d * 1.5)},${f(cy - 10)} ${f(cx + d * 8.6)},${f(cy - 4.2)}" fill="none" stroke="#C98C78" stroke-width=".9" stroke-linecap="round" opacity=".75"/>`;
+  return s;
+}
+function netMat() {
+  let s = '';
+  // má hồng đánh ngay dưới mắt
+  s += `<ellipse cx="-24" cy="76" rx="10.5" ry="6.4" fill="#F2A39C" opacity=".5"/><ellipse cx="24" cy="76" rx="10.5" ry="6.4" fill="#F2A39C" opacity=".5"/>`;
+  // chân mày ngang mảnh (mái thưa vẽ sau sẽ phủ lên, nhìn xuyên thấy)
+  s += `<path d="M-27,51 Q-19,47.4 -9.5,49.4 M27,51 Q19,47.4 9.5,49.4" fill="none" stroke="#5A3226" stroke-width="2.3" stroke-linecap="round" opacity=".75"/>`;
+  s += mat(-17, 61, -1) + mat(17, 61, 1);
+  // mũi nhỏ: một nét cong và chút bóng dưới cánh mũi
+  s += `<path d="M1.2,68 Q3.6,74 0.2,77.4" fill="none" stroke="#D2937E" stroke-width="1.4" stroke-linecap="round"/>`;
+  s += `<path d="M-3,77.6 q1.6,1 3,0 M3.6,77.2 q.8,.6 1.4,0" fill="none" stroke="#D2937E" stroke-width="1" stroke-linecap="round" opacity=".8"/>`;
+  // môi đầy, hồng san hô, khoé hơi nhếch lên
+  s += `<g id="mieng"><path d="M-9.5,88.6 Q-5,85.6 -1.2,87.4 Q0,86.8 1.2,87.4 Q5,85.6 9.5,88.6 Q4.6,90.6 0,90.4 Q-4.6,90.6 -9.5,88.6Z" fill="#DE7774"/>`
+    + `<path d="M-8.6,89.4 Q0,99.2 8.6,89.4 Q4.4,91.2 0,91 Q-4.4,91.2 -8.6,89.4Z" fill="#EA8F8A"/>`
+    + `<path d="M-3.6,93.6 Q0,95 3.6,93.6" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" opacity=".5"/>`
+    + `<path d="M-10.2,88 Q-5,90.4 0,90.6 Q5,90.4 10.2,88" fill="none" stroke="#B4555A" stroke-width="1.3" stroke-linecap="round"/></g>`;
+  return s;
+}
+
 function coGai() {
   const da = '#F8D9C6', daBong = '#EDBDA6', toc = '#7A4230', tocDam = '#512A1F', tocSang = '#AD6844';
   let s = '';
@@ -604,13 +673,15 @@ function coGai() {
   s += `<path fill="${daBong}" opacity=".7" d="M-15,101 C-6,113 6,113 15,101 C12,120 -12,120 -15,101Z"/>`;
   s += `<path class="nm" d="M-46,160 Q-28,167 -12,162 M46,160 Q28,167 12,162"/>`;
 
-  // --- váy
-  s += vayLua();
+  // --- đầm
+  s += vayVang();
 
   // --- cánh tay bên phải tranh: phải vẽ SAU váy để cẳng tay nằm trước váy
   //     (bắp tay sẽ bị bó hoa che, cẳng tay đỡ dưới bó hoa rồi vòng ra nắm cổ bó)
   s += `<path class="n" fill="${da}" d="M70,152 C86,152 98,164 100,184 C106,226 124,272 128,308 C130,328 122,344 108,348 C80,356 46,366 14,374 L8,344 C40,338 72,326 96,312 C90,280 78,240 72,204 C70,186 70,168 70,152 Z"/>`;
   s += `<path fill="${daBong}" opacity=".4" d="M122,334 C102,347 62,358 16,368 L14,374 C46,366 80,356 108,348 C116,346 121,341 122,334Z"/>`;
+  // bèo nhún trên vai phải tranh, nằm trên cánh tay
+  s += beoVai();
 
   // --- ruy băng thả từ chỗ buộc
   const ruy = (pts, w) => {
@@ -634,10 +705,13 @@ function coGai() {
   s += `<path class="n" fill="${da}" d="M41,56 C50,52 52,66 47,76 C45,80 42,80 40,76Z"/>`;
   // mặt
   s += `<path class="n" fill="${da}" d="M-42,48 C-43,14 -26,-4 0,-4 C26,-4 43,14 42,48 C42,74 28,98 10,107 C4,110 -4,110 -10,107 C-28,98 -42,74 -42,48 Z"/>`;
-  // má hồng + nụ cười nhỏ (không vẽ mắt)
-  s += `<ellipse cx="-22" cy="74" rx="11" ry="7" fill="#F2A39C" opacity=".5"/>`;
-  s += `<ellipse cx="22" cy="74" rx="11" ry="7" fill="#F2A39C" opacity=".5"/>`;
-  s += `<path id="mieng" d="M-7,89 Q0,95 7,89" fill="none" stroke="#D2706E" stroke-width="2.2" stroke-linecap="round"/>`;
+  if (NET_MAT) s += netMat();
+  else {
+    // má hồng + nụ cười nhỏ (không vẽ mắt)
+    s += `<ellipse cx="-22" cy="74" rx="11" ry="7" fill="#F2A39C" opacity=".5"/>`;
+    s += `<ellipse cx="22" cy="74" rx="11" ry="7" fill="#F2A39C" opacity=".5"/>`;
+    s += `<path id="mieng" d="M-7,89 Q0,95 7,89" fill="none" stroke="#D2706E" stroke-width="2.2" stroke-linecap="round"/>`;
+  }
   // tóc phủ đỉnh đầu + mái thưa
   s += `<path fill="${toc}" d="M-46,62 C-55,30 -51,-6 -22,-18 C-8,-23 12,-23 24,-17 C51,-5 55,30 46,62`
     + ` C45,50 42,41 37,32 C28,23 14,19 2,21 C-12,19 -27,23 -37,32 C-42,41 -45,50 -46,62 Z"/>`;
@@ -1074,6 +1148,10 @@ function banAn(cx, cy) {
   return s;
 }
 
+// Bộ bàn ghế: x, y là chỗ chân bàn chạm đất, k là độ phóng so với nét vẽ gốc.
+// Cô gái cao khoảng 830 đơn vị, bàn ăn thật cao gần nửa người nên mặt bàn phải cách đất khoảng 190 * k đơn vị.
+const BAN = { x: 684, y: 1136, k: 1.7 };
+
 function canhLaMozza() {
   let s = '';
 
@@ -1139,16 +1217,19 @@ function canhLaMozza() {
   s += lac(hoaTim(60, 890, 120, 9, ['#9B6FD0', '#8457BE', '#B08AE0']), 60, 890, 4, 0.1 + R2(0, 0.3));
 
   // tán dù vải kem: một tán ngay trên đầu, một tán che bàn ăn
-  s += `<path d="M716,300 V1000" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M716,300 V1000" stroke="#B98A55" stroke-width="9.4" stroke-linecap="round"/>`;
-  s += `<path d="M713,330 V990" stroke="#D9B07A" stroke-width="2" opacity=".7"/>`;
-  s += tanDu(716, 300, 252, 54);
+  s += `<path d="M${BAN.x},300 V${BAN.y - 16}" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M${BAN.x},300 V${BAN.y - 16}" stroke="#B98A55" stroke-width="9.4" stroke-linecap="round"/>`;
+  s += `<path d="M${BAN.x - 3},330 V${BAN.y - 26}" stroke="#D9B07A" stroke-width="2" opacity=".7"/>`;
+  s += tanDu(BAN.x, 300, 252, 54);
   s += tanDuGan();
 
   // bàn ghế: ghế sau bàn, bàn bát giác, ghế bên phải quay lưng về phía người xem
-  s += `<ellipse cx="760" cy="1196" rx="210" ry="18" fill="#3A2B3F" opacity=".3" filter="url(#mo)"/>`;
+  // Cả bộ vẽ quanh chân bàn (716, 1194) rồi phóng theo BAN.k, để mặt bàn cao ngang hông cô gái.
+  s += `<ellipse cx="${BAN.x + 44 * BAN.k}" cy="${BAN.y + 4}" rx="${f(210 * BAN.k)}" ry="${f(15 * BAN.k)}" fill="#3A2B3F" opacity=".3" filter="url(#mo)"/>`;
+  s += `<g class="ban-ghe" transform="translate(${BAN.x},${BAN.y}) scale(${BAN.k}) translate(-716,-1194)">`;
   s += gheSat(604, 1078, 1);
   s += banAn(716, 1004);
   s += gheSat(852, 1094, -1);
+  s += '</g>';
 
   // bóng cô gái đổ dài về bên phải (nắng xiên từ trái)
   s += `<ellipse cx="${GAI.x + 110}" cy="${f(GAI.y + 732 * GAI.s)}" rx="170" ry="13" fill="#3A2B3F" opacity=".34" filter="url(#mo)"/>`;
@@ -1259,15 +1340,15 @@ const CANH = {
   ho: {
     tep: 'phac-thao', tieuDe: 'Phác thảo Đà Lạt', ve: canh, gaiX: 425,
     phu: `<rect x="0" y="0" width="${W}" height="${H}" fill="url(#chieu)"/><rect x="0" y="0" width="${W}" height="${H}" fill="#FF8A2B" opacity=".07"/>`,
-    moTa: "Phác thảo: cô gái búi tóc, không vẽ mắt, mặc váy lụa xanh viền ren, một tay ôm đoá hoa xanh trắng, tay kia ôm bé thỏ bông màu kem đeo yếm, hai tai thêu chữ Tặng Vê và Minh Thư, đứng trên đồng cỏ Đà Lạt lúc hoàng hôn, trời cam rực sau dãy núi tím, đồi thông in bóng, mặt hồ loang nắng vàng và đỉnh LangBiang phía xa",
+    moTa: "Phác thảo: cô gái búi tóc, không vẽ mắt, mặc đầm vàng bơ cổ tim thân ren, một vai bèo nhún, vai kia dây mảnh thắt nơ xanh, một tay ôm đoá hoa xanh trắng, tay kia ôm bé thỏ bông màu kem đeo yếm, hai tai thêu chữ Tặng Vê và Minh Thư, đứng trên đồng cỏ Đà Lạt lúc hoàng hôn, trời cam rực sau dãy núi tím, đồi thông in bóng, mặt hồ loang nắng vàng và đỉnh LangBiang phía xa",
     nhan: 'Phác thảo số 01 · thiệp sinh nhật', ten: 'Cô gái ôm hoa và bé thỏ giữa Đà Lạt',
     chuThich: 'Đà Lạt, một chiều hoàng hôn',
     ghiChu: "Trong tranh: hoàng hôn cam rực sau dãy núi, đỉnh LangBiang hai ngọn và đồi thông in bóng tím, nhà thờ nhỏ đã lên đèn bên mặt hồ loang nắng, bụi dã quỳ tháng mười một và cẩm tú cầu dưới chân. Đoá hoa vẽ theo bó thật: lily xanh, hồng kem, hồng môn xanh, hoa sao nhỏ, nụ tulip trắng, giấy ren trắng và ruy băng xanh. Tay còn lại ôm bé thỏ bông Franilla lông xù màu kem, cổ đeo yếm, hai tai thêu chữ nâu vàng.",
   },
   'la-mozza': {
-    tep: 'phac-thao-la-mozza', tieuDe: 'Phác thảo La Mozza', ve: canhLaMozza, gaiX: 330,
+    tep: 'phac-thao-la-mozza', tieuDe: 'Phác thảo La Mozza', ve: canhLaMozza, gaiX: 306,
     phu: `<rect x="0" y="0" width="${W}" height="${H}" fill="url(#lm-chieu)"/><rect x="0" y="0" width="${W}" height="${H}" fill="#FF9A4D" opacity=".06"/>`,
-    moTa: 'Phác thảo: cô gái búi tóc, không vẽ mắt, mặc váy lụa xanh viền ren, một tay ôm đoá hoa xanh trắng, tay kia ôm bé thỏ bông màu kem, đứng trong sân vườn rải sỏi của quán La Mozza lúc hoàng hôn. Trên đầu là tán dù vải kem khung gỗ, bên phải là bàn bát giác mặt đá trắng chân sắt uốn bày pizza và mì Ý cùng ghế sắt đen nệm kem, sau lưng là hàng cây rậm xen hoa tím, xa hơn là khu biệt thự trắng của Đà Lạt trên đồi thông',
+    moTa: 'Phác thảo: cô gái búi tóc, không vẽ mắt, mặc đầm vàng bơ cổ tim thân ren, một vai bèo nhún, vai kia dây mảnh thắt nơ xanh, một tay ôm đoá hoa xanh trắng, tay kia ôm bé thỏ bông màu kem, đứng trong sân vườn rải sỏi của quán La Mozza lúc hoàng hôn. Trên đầu là tán dù vải kem khung gỗ, bên phải là bàn bát giác mặt đá trắng chân sắt uốn bày pizza và mì Ý cùng ghế sắt đen nệm kem, sau lưng là hàng cây rậm xen hoa tím, xa hơn là khu biệt thự trắng của Đà Lạt trên đồi thông',
     nhan: 'Phác thảo số 02 · thiệp sinh nhật', ten: 'Hoàng hôn ở La Mozza',
     chuThich: 'La Mozza, Đà Lạt, lúc hoàng hôn',
     ghiChu: 'Trong tranh: sân vườn rải sỏi của La Mozza, hai tán dù vải kem khung gỗ, bàn bát giác mặt đá trắng chân sắt uốn bày pizza, mì Ý và bánh mì, ghế sắt đen lưng mắt cáo nệm kem viền đen, bờ đá hộc, hàng cây rậm xen hoa tím, cây tùng, lá to ở góc dưới, và khu biệt thự trắng của Đà Lạt trên đồi thông phía xa. Bố cục vẽ theo ảnh chụp thật của quán, ánh sáng đổi sang hoàng hôn.',
@@ -1325,6 +1406,7 @@ h2{font-family:var(--chu-de);font-weight:500;font-style:italic;font-size:clamp(1
 .n{stroke:${INK};stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
 .nh{stroke-width:1.5}
 .nm{fill:none;stroke:${INK};stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;opacity:.72}
+.ban-ghe .n{vector-effect:non-scaling-stroke}
 .nx{stroke:${INK};stroke-width:1.1;stroke-linejoin:round;stroke-opacity:.75}
 .nk{fill:none;stroke:#A39A82;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
 .nf{stroke:#5B7BA6;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
