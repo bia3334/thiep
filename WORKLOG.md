@@ -1,6 +1,6 @@
 # Nhật ký làm việc: thiệp sinh nhật Đà Lạt
 
-Cập nhật lần cuối: 01/12/2026.
+Cập nhật lần cuối: 12/12/2026.
 
 Phiên mới hãy đọc hết file này trước khi làm tiếp.
 
@@ -180,3 +180,4 @@ Những điều dễ vấp:
 | 03/12 | Thay lá thư bằng bản owner sửa: thêm khổ thơ "Sóng", đoạn duyên số và đoạn "anh yêu em, rất nhiều", cập nhật bản ngắn |
 | 03/12 | Bản ngắn thêm ý theo góp ý của owner (quá ít thông tin), thu cỡ chữ cho vừa màn hình |
 | 03/12 | Sửa bản dài không hiện hết chữ: cả đoạn hiện cùng tờ thư, sửa độ trễ khổ thơ, bỏ kính mờ |
+| 12/12 | Owner bảo merge PR #1 (nhánh `thiep-keo`) vào `main` |
