@@ -226,7 +226,7 @@ Owner chốt thêm (16/12, sau bản nháp):
 
 Việc còn mở:
 
-1. Owner duyệt câu màn khoá và mật mã (vẫn tạm).
+1. Owner duyệt mật mã (vẫn tạm `2412`). Câu màn khoá owner chốt: "Giáng sinh này / thật may mắn khi có em".
 2. Owner xem tranh hai người: dáng anh còn cứng, có thể cần chỉnh theo ý owner.
 3. Trang gốc trước đây chuyển thẳng tới thiệp sinh nhật, giờ là danh sách có cả thiệp giáng sinh. Ai mở đường dẫn gốc sẽ thấy cả hai thiệp. Đường dẫn cũ `.../thiep.html` vẫn vào thẳng thiệp sinh nhật.
 4. Chưa thử trên điện thoại thật. Đã chụp ở 390x844: đủ sáu hiệu ứng, không lỗi console.

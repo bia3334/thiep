@@ -8,7 +8,7 @@
    ============================================================ */
 const MAT_MA = '2412'; // tạm: đêm 24 tháng 12
 const TIEU_DE_TAB = 'Giáng sinh gửi Thư';
-const KHOA = { tieuDe: ['Sài Gòn lên đèn rồi', 'mình đi chơi Noel nha em'], phu: 'Nhập bốn số để mở thiệp' };
+const KHOA = { tieuDe: ['Giáng sinh này', 'thật may mắn khi có em'], phu: 'Nhập bốn số để mở thiệp' };
 
 /* LÁ THƯ: mỗi phần tử là một màn. Đoạn đầu ở màn mở đầu, đoạn cuối gắn vào tờ tranh, các đoạn giữa mỗi đoạn một màn kéo.
    Mỗi màn viết dạng { doan, tho, hu }. tho: [dòng, ...] (chỉ ở các màn giữa) giữ nguyên từng dòng như khổ thơ.
