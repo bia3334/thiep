@@ -1,107 +1,53 @@
 #!/usr/bin/env node
 'use strict';
 /* ============================================================
-   DỰNG THIỆP KÉO "MỘT NGÀY Ở ĐÀ LẠT"
-   Chạy:  node tools/dung-thiep.js
-   Kết quả: thiep.html, một file duy nhất, mở offline được.
+   DỰNG THIỆP KÉO
+   Chạy:  node tools/dung-thiep.js sinh-nhat     → sinh-nhat/index.html
+          node tools/dung-thiep.js giang-sinh    → giang-sinh/index.html
+          node tools/dung-thiep.js giang-sinh ra.html   → thêm bản xem thử cho Artifact
+   Kết quả là một file duy nhất, mở offline được.
 
    Thiệp gồm: màn nhập mật mã, rồi một câu chuyện kéo dọc. Mỗi lần kéo xuống,
-   một khoảnh khắc chạy lên, trời đổi dần từ rạng đông sang hoàng hôn, cuối cùng
-   là tờ tranh có gió (GIF cảnh La Mozza) kèm lời chúc.
+   một khoảnh khắc chạy lên, trời đổi màu dần, cuối cùng là tờ tranh có gió (GIF) kèm lời chúc.
 
-   MUỐN SỬA LỜI: chỉ cần sửa khối "NỘI DUNG" ngay bên dưới rồi chạy lại.
+   MUỐN SỬA LỜI: sửa file của thiệp đó trong tools/thiep/ (lời, mật mã, màu trời, nền, nhạc) rồi chạy lại.
    Chỗ nào còn nằm trong [ngoặc vuông] là chữ giữ chỗ, chưa phải lời thật.
+   Thêm thiệp mới: chép một file trong tools/thiep/ thành tên mới, sửa nội dung, rồi chạy với tên đó.
    ============================================================ */
 const fs = require('fs');
 const path = require('path');
 
-/* ---------- NỘI DUNG ---------- */
-const MAT_MA = '1314';
-const TIEU_DE_TAB = 'Thiệp gửi Thư';
-// Màn khoá: câu của owner, giữ nguyên từng chữ, chỉ ngắt dòng cho vừa màn hình. Bốn ô mật mã nằm ngay dưới.
-const KHOA = { tieuDe: ['Hôm nay là 1 ngày đẹp trời', 'anh rất thích em', 'thấy thế nào'], phu: 'Nhập bốn số để mở thiệp' };
-// LÁ THƯ: nguyên văn của owner (bản gửi ngày 03/12), mỗi phần tử là một màn. Không sửa chữ nào.
-// Màn có thơ viết dạng { doan, tho }: đoạn văn trước, các dòng thơ hiện ngay bên dưới, giữ nguyên xuống dòng.
-// Đoạn đầu nằm ở màn mở đầu, đoạn cuối gắn vào tờ tranh, các đoạn giữa mỗi đoạn một màn kéo.
-// Trong một đoạn, từng câu hiện ra lần lượt.
-const THU = [
-  'Đôi lúc anh tự hỏi, kỉ niệm rốt cuộc là gì, mà mỗi lần nhắc đến, lòng người vừa thấy hạnh phúc lại vừa thấy đau. Anh nghĩ cả hai ta đều từng có những kỉ niệm đẹp, và cũng đều từng mang những vết thương từ những người đã cũ.',
-  'Có một ngày anh vẫn nhớ rất rõ: 21/10. Hôm ấy em kể anh nghe câu chuyện của em, và anh nhìn thấy nỗi buồn trong mắt em. Trong lòng anh chợt dâng lên một cảm giác rất lạ. Cũng chính hôm ấy, anh trải lòng với em về câu chuyện của riêng mình. Sau cuộc trò chuyện đó, anh nhận ra mình muốn được nắm tay em, dắt em ra khỏi những kỉ niệm buồn kia.',
-  'Em có tin vào duyên số không? Anh thì tin. Với anh, tình yêu là một loại duyên: vô tình gặp gỡ, rồi thích, rồi yêu. Anh chưa từng dự định trước điều gì, vậy mà vẫn rung động trước em nhanh đến thế. Những chuyện xảy ra sau ngày hôm ấy giống như những chất xúc tác, cứ từng chút một đưa anh lại gần em hơn.',
-  'Anh nhớ có lần em nói, chồng tương lai của em phải là một người giỏi giang. Vậy thì hôm nay, anh xin phép được nộp đơn ứng tuyển vào vị trí ấy. Hồ sơ có thể chưa hoàn hảo, nhưng ứng viên thì vô cùng thật lòng.',
-  'Anh cũng nhớ chuyện người ta không bói ra được khi nào em gặp chồng. Em biết vì sao không? Vì chúng mình đã gặp nhau từ rất lâu rồi. Thầy bói chỉ mải xem những chuyện chưa xảy ra, mà quên mất phải nhìn lại những chuyện đã xảy ra.',
-  { doan: 'Em từng hỏi anh, vì sao anh yêu em. Người ta thường nói, yêu ai thì cũng phải có lý do. Còn anh, thú thật là anh cũng không biết nữa. Ngay cả Xuân Quỳnh cũng từng băn khoăn y như vậy trong bài "Sóng":',
-    tho: ['Sóng bắt đầu từ gió', 'Gió bắt đầu từ đâu?', 'Em cũng không biết nữa', 'Khi nào ta yêu nhau'] },
-  'Đến nhà thơ còn chẳng trả lời được, thì anh đành chịu thôi. Có những người rất thích ăn chuối, nhưng lại chẳng thích kem chuối, bánh chuối hay bất cứ món gì làm từ chuối. Họ chỉ thích đúng trái chuối, nguyên vẹn như nó vốn là. Anh nghĩ tình yêu cũng vậy. Anh yêu em vì em là em, chẳng vì điều gì khác.',
-  'Anh có thể nghĩ ra hàng trăm lí do để dừng cảm xúc ấy lại, nhưng tất cả đều trở nên vô nghĩa mỗi khi anh nhìn thấy em. Người ta nói, yêu là phải nói, nhớ là phải tìm. Anh không biết mình đã rung động và yêu em từ lúc nào, nhưng có một điều anh dám chắc: anh yêu em, rất nhiều.',
-  'Anh nghĩ đã đến lúc mình gác lại những kỉ niệm cũ, để cùng nhau viết tiếp những kỉ niệm của riêng hai đứa mình. Con số 1314 em nhập lúc đầu, đọc là yī sān yī sì (一三一四), nghe gần giống yī shēng yī shì (一生一世), nghĩa là "một đời một kiếp". Con số nhỏ ấy, anh nhờ nó nói thay lòng mình.',
-  'Vậy em có muốn cùng anh đồng hành qua quãng đời phía trước không?',
-  'Và điều quan trọng nhất của ngày hôm nay: chúc mừng sinh nhật em, tình yêu của đời anh.',
-];
-// BẢN NGẮN (hiện mặc định): giữ đủ mạch từng đoạn, chỉ lược câu phụ. Nhặt nguyên văn từ THU, mỗi màn một mảng, cùng thứ tự.
-// Chỉ được nhặt chữ có sẵn trong đoạn tương ứng (riêng chữ đầu dòng có thể viết hoa), script kiểm khi dựng.
-// Dòng ngắn như ngày tháng, con số thì hiện to bằng chữ viết tay. Đoạn cuối dùng chung với bản dài nên không có ở đây.
-const THU_NGAN = [
-  ['Đôi lúc anh tự hỏi, kỉ niệm rốt cuộc là gì,', 'mà mỗi lần nhắc đến, lòng người vừa thấy hạnh phúc lại vừa thấy đau.',
-    'Cả hai ta đều từng có những kỉ niệm đẹp,', 'và cũng đều từng mang những vết thương từ những người đã cũ.'],
-  ['Có một ngày anh vẫn nhớ rất rõ:', '21/10.', 'Hôm ấy em kể anh nghe câu chuyện của em, và anh nhìn thấy nỗi buồn trong mắt em.',
-    'Cũng chính hôm ấy, anh trải lòng với em về câu chuyện của riêng mình.', 'Sau cuộc trò chuyện đó, anh nhận ra mình muốn được nắm tay em, dắt em ra khỏi những kỉ niệm buồn kia.'],
-  ['Em có tin vào duyên số không?', 'Anh thì tin.', 'Với anh, tình yêu là một loại duyên:', 'vô tình gặp gỡ, rồi thích, rồi yêu.',
-    'Anh chưa từng dự định trước điều gì, vậy mà vẫn rung động trước em nhanh đến thế.'],
-  ['Anh nhớ có lần em nói, chồng tương lai của em phải là một người giỏi giang.', 'Vậy thì hôm nay, anh xin phép được nộp đơn ứng tuyển vào vị trí ấy.',
-    'Hồ sơ có thể chưa hoàn hảo, nhưng ứng viên thì vô cùng thật lòng.'],
-  ['Anh cũng nhớ chuyện người ta không bói ra được khi nào em gặp chồng.', 'Em biết vì sao không?', 'Vì chúng mình đã gặp nhau từ rất lâu rồi.',
-    'Thầy bói chỉ mải xem những chuyện chưa xảy ra, mà quên mất phải nhìn lại những chuyện đã xảy ra.'],
-  ['Em từng hỏi anh, vì sao anh yêu em.', 'Thú thật là anh cũng không biết nữa.', 'Ngay cả Xuân Quỳnh cũng từng băn khoăn y như vậy trong bài "Sóng":'], // khổ thơ hiện ngay bên dưới
-  ['Đến nhà thơ còn chẳng trả lời được, thì anh đành chịu thôi.', 'Có những người rất thích ăn chuối, nhưng lại chẳng thích kem chuối, bánh chuối hay bất cứ món gì làm từ chuối.',
-    'Họ chỉ thích đúng trái chuối, nguyên vẹn như nó vốn là.', 'Anh yêu em vì em là em, chẳng vì điều gì khác.'],
-  ['Anh có thể nghĩ ra hàng trăm lí do để dừng cảm xúc ấy lại,', 'nhưng tất cả đều trở nên vô nghĩa mỗi khi anh nhìn thấy em.',
-    'Yêu là phải nói, nhớ là phải tìm.', 'Anh yêu em, rất nhiều.'],
-  ['Đã đến lúc mình gác lại những kỉ niệm cũ, để cùng nhau viết tiếp những kỉ niệm của riêng hai đứa mình.', '1314',
-    'đọc là yī sān yī sì (一三一四), nghe gần giống yī shēng yī shì (一生一世),', 'nghĩa là "một đời một kiếp".', 'Con số nhỏ ấy, anh nhờ nó nói thay lòng mình.'],
-  ['Vậy em có muốn cùng anh đồng hành qua quãng đời phía trước không?'],
-];
-if (THU_NGAN.length !== THU.length - 1) throw new Error('Bản ngắn phải có đúng một mục cho mỗi đoạn thư, trừ đoạn cuối.');
+/* ---------- NỘI DUNG: lấy từ tools/thiep/<tên thiệp>.js ---------- */
+const TEN_THIEP = process.argv[2] || 'sinh-nhat';
+const TEP_NOI_DUNG = path.join(__dirname, 'thiep', TEN_THIEP + '.js');
+if (!fs.existsSync(TEP_NOI_DUNG)) throw new Error(`Không có tools/thiep/${TEN_THIEP}.js. Các thiệp đang có: ${fs.readdirSync(path.join(__dirname, 'thiep')).map((t) => t.replace(/\.js$/, '')).join(', ')}`);
+const {
+  MAT_MA, TIEU_DE_TAB, KHOA, THU, THU_NGAN, NUT, MO_DAU_GOI, MO_DAU_NHAC, LOI_DAN, LOI_CUOI, KY_TEN, GIF_CUOI, MO_TA_GIF,
+  MOC_MAU, DEM, NEN, MAT_TROI, HIEU_UNG, MAU_HIEU_UNG, NHAC_TEP: NHAC_DUONG, MAU_CONG,
+} = require(TEP_NOI_DUNG);
+// THU_NGAN = null: thiệp chỉ có một bản thư, không có nút đổi bản.
+const CO_BAN_NGAN = Array.isArray(THU_NGAN);
+if (CO_BAN_NGAN && THU_NGAN.length !== THU.length - 1) throw new Error('Bản ngắn phải có đúng một mục cho mỗi đoạn thư, trừ đoạn cuối.');
 const vanBan = (man) => (typeof man === 'string' ? man : man.doan); // phần văn xuôi của một màn
-THU_NGAN.forEach((dong, i) => dong.forEach((d) => {
+if (CO_BAN_NGAN) THU_NGAN.forEach((dong, i) => dong.forEach((d) => {
   const goc = vanBan(THU[i]), vt = goc.toLowerCase().indexOf(d.toLowerCase());
   if (vt < 0 || goc.slice(vt + 1, vt + d.length) !== d.slice(1)) throw new Error(`Bản ngắn, đoạn ${i + 1}: "${d}" không có nguyên văn trong lá thư.`);
 }));
-// Hai nút cuối thiệp: xem lại từ đầu, hoặc đổi sang bản kia.
-const NUT = { lai: 'Xem lại từ đầu', dai: 'Đọc thư đầy đủ', ngan: 'Đọc bản ngắn' };
 const cau = (doan) => doan.split(/(?<=[.?!])\s+(?=\S)/); // tách đoạn thành từng câu, giữ nguyên chữ
 
-const MO_DAU = { goi: 'Gửi Thư,', doan: vanBan(THU[0]), nhac: 'Kéo xuống nha' };
+const MO_DAU = { goi: MO_DAU_GOI, doan: vanBan(THU[0]), nhac: MO_DAU_NHAC };
 // Mỗi màn kéo là một đoạn thư. Đoạn chỉ có một câu thì hiện to ở giữa trời, không nằm trên tờ thư.
 const CAU_CHUYEN = THU.slice(1, -1).map((man) => (typeof man === 'string' ? { doan: man } : man));
-// Đoạn cuối gắn vào tờ tranh: một dòng dẫn nhỏ, rồi lời chúc viết tay ngắt làm hai dòng.
-const LOI_DAN = 'Và điều quan trọng nhất của ngày hôm nay:';
-const LOI_CUOI = ['chúc mừng sinh nhật em,', 'tình yêu của đời anh.'];
-if (`${LOI_DAN} ${LOI_CUOI.join(' ')}` !== THU[THU.length - 1]) throw new Error('Lời trên tờ tranh phải khớp nguyên văn đoạn cuối của lá thư.');
-const KY_TEN = 'Chồng em';
-const GIF_CUOI = 'phac-thao-la-mozza'; // tên file GIF ở gốc repo, không kèm đuôi
-const MO_TA_GIF = 'Tranh vẽ có gió: cô gái búi tóc mặc đầm vàng bơ cổ tim có nơ xanh trên vai, một tay ôm đoá hoa xanh trắng, tay kia ôm bé thỏ bông, đứng trong sân vườn quán La Mozza lúc hoàng hôn';
+// Đoạn cuối gắn vào tờ tranh: một dòng dẫn nhỏ, rồi lời chúc viết tay.
+if (`${LOI_DAN} ${LOI_CUOI.join(' ')}` !== vanBan(THU[THU.length - 1])) throw new Error('Lời trên tờ tranh phải khớp nguyên văn đoạn cuối của lá thư.');
 
 /* ---------- BẢNG MÀU THEO THỜI ĐIỂM ----------
-   Bảy mốc gốc đi từ rạng đông tới hoàng hôn. Script tự chia đều chúng cho số màn thật
-   (màn mở đầu, các đoạn thư, màn cuối), trình duyệt pha màu giữa hai màn liền nhau.
-   t: trời từ đỉnh xuống chân trời, d: ba lớp đồi từ xa tới gần, mt: mặt trời, may: mây, suong: độ dày sương.
-   Mốc cuối lấy theo trời của cảnh La Mozza để nối với tờ tranh. */
-const MOC_MAU = [
-  { t: ['#6E7BB0', '#C9A9C4', '#FBD0B4'], d: ['#9C97C2', '#757BA8', '#4E5886'], mt: '#FFE9C4', may: '#F6D9DC', suong: 0.9 },
-  { t: ['#8FA3D6', '#F4BFB4', '#FFE3B5'], d: ['#B2A7C9', '#8389AE', '#55628A'], mt: '#FFE2A8', may: '#FFE4D6', suong: 0.7 },
-  { t: ['#79B2E6', '#BFDFF6', '#F6F2DA'], d: ['#A7C4DA', '#7DA890', '#487A5C'], mt: '#FFF3C4', may: '#FFFFFF', suong: 0.25 },
-  { t: ['#4F9CE0', '#9FCDF2', '#E4F2FB'], d: ['#9CC0D8', '#6BA079', '#3C6F4C'], mt: '#FFFBE6', may: '#FFFFFF', suong: 0 },
-  { t: ['#6FA6DA', '#F1DDB0', '#FFE6A8'], d: ['#B9AFC0', '#8B9068', '#4C6146'], mt: '#FFE9A0', may: '#FFF1D6', suong: 0.1 },
-  { t: ['#8A86C6', '#F3A58F', '#FFCB70'], d: ['#A587AE', '#735C88', '#43365C'], mt: '#FFD67A', may: '#FFC9A8', suong: 0.2 },
-  { t: ['#7C86C4', '#F0A09A', '#FFD27A'], d: ['#9A7FA8', '#6A5580', '#3C3152'], mt: '#FFE08A', may: '#F7B7A6', suong: 0.25 },
-];
+   Các mốc gốc (MOC_MAU trong file thiệp) được chia đều cho số màn thật
+   (màn mở đầu, các đoạn thư), màn cuối dùng DEM. Trình duyệt pha màu giữa hai màn liền nhau. */
 const hexPha = (a, b, k) => '#' + [1, 3, 5].map((o) => {
   const x = parseInt(a.slice(o, o + 2), 16), y = parseInt(b.slice(o, o + 2), 16);
   return Math.round(x + (y - x) * k).toString(16).padStart(2, '0');
 }).join('');
-// Màn cuối (tờ tranh và pháo hoa): trời chạng vạng, mặt trời đã lặn, sao hiện lên.
-const DEM = { t: ['#1B2152', '#463C78', '#A8607A'], d: ['#4A4170', '#2E2A52', '#1A1834'], mt: '#FFB070', may: '#5C4F86', suong: 0.15, sao: 1 };
 const SO_MAN = CAU_CHUYEN.length + 2;
 const SO_THU = SO_MAN - 1; // màn mở đầu và các màn thư, chia đều bảy mốc gốc; câu hỏi cuối rơi đúng hoàng hôn
 const MAU = Array.from({ length: SO_THU }, (_, i) => {
@@ -109,7 +55,8 @@ const MAU = Array.from({ length: SO_THU }, (_, i) => {
   const A = MOC_MAU[i0], B = MOC_MAU[i0 + 1];
   return {
     t: A.t.map((c, j) => hexPha(c, B.t[j], k)), d: A.d.map((c, j) => hexPha(c, B.d[j], k)),
-    mt: hexPha(A.mt, B.mt, k), may: hexPha(A.may, B.may, k), suong: +(A.suong + (B.suong - A.suong) * k).toFixed(3), sao: 0,
+    mt: hexPha(A.mt, B.mt, k), may: hexPha(A.may, B.may, k), suong: +(A.suong + (B.suong - A.suong) * k).toFixed(3),
+    sao: +((A.sao || 0) + ((B.sao || 0) - (A.sao || 0)) * k).toFixed(3),
   };
 }).concat([DEM]);
 
@@ -193,6 +140,94 @@ function veDoi() {
   </svg>`;
 }
 
+/* ---------- vẽ Sài Gòn đêm Giáng sinh (bóng đổ, không viền) ----------
+   Lớp xa: nhà cao tầng, có Bitexco và Landmark 81. Lớp giữa: Nhà thờ Đức Bà hai tháp chuông,
+   Bưu điện Thành phố, hàng cây dầu. Lớp gần: hai tán cây hai bên, dây đèn và ông sao giăng ngang.
+   Đèn (lớp "den") sáng dần theo độ tối của trời, dùng chung biến --sao với sao trên trời. */
+function veSaiGon() {
+  const MAU_DEN = ['#FFE08A', '#FF9A8A', '#A8E6B8', '#FFF6DE', '#9FCBFF'];
+  let xa = '', denXa = '';
+  // dãy nhà cao tầng phía xa
+  for (let x = -10; x < DW + 10;) {
+    const w = R(22, 46), h = R(40, 110);
+    if (!(x > 230 && x < 370)) { // chừa khoảng trời sau hai tháp nhà thờ
+      xa += `M${f(x)},${DH} V${f(262 - h)} H${f(x + w)} V${DH} Z`;
+      for (let i = 0; i < 4; i++) if (rnd() < 0.6) denXa += `<rect x="${f(x + R(4, w - 6))}" y="${f(R(262 - h + 6, 250))}" width="2.4" height="3"/>`;
+    }
+    x += w + R(2, 10);
+  }
+  // Bitexco: thân thon dần, có sân đỗ trực thăng nhô ra; Landmark 81: thân bậc thang rất cao
+  xa += 'M106,420 L112,150 Q118,126 128,118 L134,118 Q142,128 146,150 L152,420 Z M100,182 L134,170 L136,176 L102,186 Z';
+  xa += 'M512,420 V130 L518,130 V96 L524,96 V70 L530,70 V46 L534,30 L538,46 V70 L544,70 V96 L550,96 V130 L556,130 V420 Z';
+  for (const [x, y] of [[124, 160], [118, 210], [130, 250], [528, 90], [534, 120], [522, 170], [540, 210]]) denXa += `<rect x="${x}" y="${y}" width="2.4" height="3"/>`;
+
+  // Nhà thờ Đức Bà: hai tháp chuông vuông, mái nhọn có thánh giá, giữa là mặt tiền thấp có cửa sổ hoa hồng
+  const nen = 312;
+  let nt = `M206,${nen} V276 H252 V${nen} Z M348,${nen} V276 H394 V${nen} Z`; // hai cánh thân nhà
+  nt += `M250,${nen} V206 H284 V${nen} Z M316,${nen} V206 H350 V${nen} Z`; // hai thân tháp
+  nt += 'M248,208 L267,150 L286,208 Z M314,208 L333,150 L352,208 Z'; // hai mái nhọn
+  nt += 'M265.6,152 V130 H268.4 V152 Z M260,137 H274 V140 H260 Z M331.6,152 V130 H334.4 V152 Z M326,137 H340 V140 H326 Z'; // thánh giá
+  nt += `M282,${nen} V252 L300,236 L318,252 V${nen} Z`; // mặt tiền giữa có đầu hồi
+  // Bưu điện Thành phố: dãy nhà dài, giữa có vòm cao gắn đồng hồ
+  let bd = `M420,${nen} V286 H604 V${nen} Z M478,288 V270 Q512,246 546,270 V288 Z`;
+  const denNT = `<circle cx="300" cy="262" r="7"/><path d="M262,${nen} v-14 a5,5 0 0 1 10,0 v14 Z M295,${nen} v-18 a5,5 0 0 1 10,0 v18 Z M328,${nen} v-14 a5,5 0 0 1 10,0 v14 Z"/>`
+    + '<rect x="263" y="216" width="8" height="12" rx="4"/><rect x="329" y="216" width="8" height="12" rx="4"/>'
+    + '<circle cx="512" cy="266" r="5.5"/>' + [434, 452, 470, 556, 574, 592].map((x) => `<rect x="${x}" y="294" width="5" height="9" rx="2.5"/>`).join('');
+  // hàng cây dầu hai bên quảng trường
+  let cay = '';
+  for (const [x, r] of [[14, 34], [56, 40], [100, 30], [150, 38], [190, 28], [410, 26], [606, 32]]) {
+    cay += `M${x - 3},${nen + 8} V${nen - r} H${x + 3} V${nen + 8} Z`;
+    for (let i = 0; i < 5; i++) {
+      const cx = x + R(-r * 0.6, r * 0.6), cy = nen - r * 1.6 + R(-r * 0.4, r * 0.4), rr = r * R(0.45, 0.7);
+      cay += `M${f(cx - rr)},${f(cy)} a${f(rr)},${f(rr)} 0 1,0 ${f(rr * 2)},0 a${f(rr)},${f(rr)} 0 1,0 ${f(-rr * 2)},0 Z`;
+    }
+  }
+  // lớp gần: nền quảng trường và hai tán cây lớn sát mép
+  let gan = `M0,${DH} V336 Q300,326 600,336 V${DH} Z`;
+  for (const [x, y, r] of [[-10, 250, 70], [40, 210, 56], [610, 240, 72], [560, 206, 54]]) {
+    for (let i = 0; i < 6; i++) {
+      const cx = x + R(-r * 0.7, r * 0.7), cy = y + R(-r * 0.5, r * 0.5), rr = r * R(0.4, 0.62);
+      gan += `M${f(cx - rr)},${f(cy)} a${f(rr)},${f(rr)} 0 1,0 ${f(rr * 2)},0 a${f(rr)},${f(rr)} 0 1,0 ${f(-rr * 2)},0 Z`;
+    }
+  }
+  gan += 'M18,340 V230 H30 V340 Z M572,340 V226 H584 V340 Z';
+  // dây đèn võng giữa hai tán cây, kèm ông sao năm cánh treo lủng lẳng
+  const day = [[30, 214, 300, 262, 570, 212], [24, 250, 300, 292, 576, 248]];
+  let dayDen = '', bong = '', sao = '';
+  day.forEach(([x0, y0, xm, ym, x1, y1], j) => {
+    dayDen += `M${x0},${y0} Q${xm},${2 * ym - (y0 + y1) / 2} ${x1},${y1}`;
+    for (let t = 0.02; t < 0.99; t += 0.035) {
+      const x = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * xm + t * t * x1;
+      const y = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * (2 * ym - (y0 + y1) / 2) + t * t * y1;
+      const k = Math.round(t / 0.035) + j;
+      bong += `<circle cx="${f(x)}" cy="${f(y + 2)}" r="2.3" fill="${MAU_DEN[k % MAU_DEN.length]}"${k % 3 === 0 ? ` class="nhay" style="--d:${f(-(k % 7) * 0.4)}s"` : ''}/>`;
+    }
+  });
+  const ongSao = (x, y, r, mau) => {
+    let d = '';
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r;
+      d += (i ? 'L' : 'M') + f(x + rr * Math.cos(a)) + ',' + f(y + rr * Math.sin(a));
+    }
+    return `<path d="M${x},${y - r - 9} V${y - r}" stroke="#2A2440" stroke-width="1"/><path d="${d}Z" fill="${mau}"/><path d="M${f(x - 3)},${f(y + r * 0.5)} l-2,12 M${f(x + 3)},${f(y + r * 0.5)} l2,12" stroke="${mau}" stroke-width="1.2"/>`;
+  };
+  for (const [x, y, r, m] of [[120, 248, 9, '#FF8A7A'], [210, 266, 8, '#FFD46A'], [390, 268, 8, '#FF8A7A'], [480, 250, 9, '#FFD46A']]) sao += ongSao(x, y + 10, r, m);
+
+  return `<svg class="doi" viewBox="0 0 ${DW} ${DH}" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="suong-day" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity=".6"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+    </defs>
+    <path class="d1" d="${xa}"/>
+    <g class="den" fill="#FFE7A8">${denXa}</g>
+    <rect class="suong" x="0" y="200" width="${DW}" height="110" fill="url(#suong-day)"/>
+    <path class="d2" d="${nt} ${bd} ${cay}"/>
+    <g class="den" fill="#FFD98A">${denNT}</g>
+    <path class="d3" d="${gan}"/>
+    <path d="${dayDen}" fill="none" stroke="#2A2440" stroke-width="1" opacity=".8"/>
+    <g class="den">${bong}${sao}</g>
+  </svg>`;
+}
+
 /* ---------- trang ---------- */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const dongChu = (arr, lop = 'dong-chu', batDau = 0) => arr.map((s, i) => `<p class="${lop} len" style="--i:${batDau + i}">${esc(s)}</p>`).join('\n      ');
@@ -203,14 +238,14 @@ const khoTho = (tho, tre = 0) => tho ? `<p class="tho" style="--goc:${tre.toFixe
 const doanThu = (doan) => `<p class="doan">${esc(doan)}</p>`; // cả đoạn hiện cùng tờ thư
 
 const root = path.join(__dirname, '..');
-const gifPath = path.join(root, GIF_CUOI + '.gif');
-if (!fs.existsSync(gifPath)) throw new Error(`Chưa có ${GIF_CUOI}.gif. Chạy: node tools/lam-gif.js 540 40 ${GIF_CUOI}`);
+const gifPath = path.join(root, GIF_CUOI);
+if (!fs.existsSync(gifPath)) throw new Error(`Chưa có ${GIF_CUOI}. Chạy: node tools/lam-gif.js 540 40 ${GIF_CUOI.replace(/\.gif$/, '')}`);
 const gifB64 = fs.readFileSync(gifPath).toString('base64');
 // nhạc hộp nhạc (tạo bằng: python3 tools/lam-nhac.py). Thiếu file thì thiệp vẫn chạy, chỉ không có nhạc.
-const NHAC_TEP = { thu: path.join(root, 'nhac', 'thu.mp3'), sinhNhat: path.join(root, 'nhac', 'sinh-nhat.mp3') };
+const NHAC_TEP = { thu: path.join(root, NHAC_DUONG.thu), cuoi: path.join(root, NHAC_DUONG.cuoi) };
 const NHAC = Object.values(NHAC_TEP).every((t) => fs.existsSync(t))
   ? Object.fromEntries(Object.entries(NHAC_TEP).map(([k, t]) => [k, fs.readFileSync(t).toString('base64')])) : null;
-if (!NHAC) console.warn('Chưa có nhạc trong thư mục nhac/, thiệp sẽ không có nhạc. Chạy: python3 tools/lam-nhac.py');
+if (!NHAC) console.warn(`Chưa có nhạc ${NHAC_DUONG.thu}, ${NHAC_DUONG.cuoi}, thiệp sẽ không có nhạc. Chạy: python tools/lam-nhac.py`);
 const FONT_FILE = path.join(__dirname, 'font-theu.css');
 const FONT = fs.existsSync(FONT_FILE) ? fs.readFileSync(FONT_FILE, 'utf8') : '';
 if (!FONT) console.warn('Chưa có tools/font-theu.css, chữ viết tay sẽ dùng phông dự phòng. Chạy: node tools/lay-font.js');
@@ -316,7 +351,7 @@ div.ban-ngan, div.ban-dai{width:100%;display:flex;flex-direction:column;align-it
 /* màn nhập mật mã */
 .cong{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;
   padding:max(20px, env(safe-area-inset-top, 0px)) 20px max(20px, env(safe-area-inset-bottom, 0px));
-  background:linear-gradient(to bottom,#4E5A8E 0%,#8F86B4 52%,#E9B7A6 100%);transition:opacity .9s ease,visibility 0s linear .9s}
+  background:linear-gradient(to bottom,${MAU_CONG[0]} 0%,${MAU_CONG[1]} 52%,${MAU_CONG[2]} 100%);transition:opacity .9s ease,visibility 0s linear .9s}
 .cong.mo{opacity:0;visibility:hidden;pointer-events:none}
 .o-khoa{width:min(100%,320px);display:flex;flex-direction:column;align-items:center;gap:18px;color:#FFF8EC;text-align:center}
 .o-khoa h1{font-family:var(--chu-tay);font-weight:700;font-size:clamp(1.5rem,6.6vw,1.9rem);line-height:1.3;margin:0;text-wrap:balance}
@@ -351,7 +386,13 @@ div.ban-ngan, div.ban-dai{width:100%;display:flex;flex-direction:column;align-it
 .nut-nhac.goi-y{animation:goi-y 1.4s ease-in-out infinite;background:rgba(255,214,122,.35);border-color:#FFD67A}
 @keyframes goi-y{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 
-@media (prefers-reduced-motion: reduce){
+${NEN === 'sai-gon' ? `/* đèn Sài Gòn: sáng dần theo độ tối của trời, vài bóng nhấp nháy */
+.den{opacity:var(--sao)}
+.den .nhay{animation:sao-nhay 1.6s ease-in-out var(--d,0s) infinite}
+/* trời đêm: chữ nằm thẳng trên trời đổi sang màu sáng, quầng tối để đọc rõ */
+.cau-lon,.nhac{color:#FFF8EC;text-shadow:0 0 18px rgba(20,18,50,.9),0 0 4px rgba(20,18,50,.8)}
+@media (prefers-reduced-motion: reduce){.den .nhay{animation:none}}
+` : ''}@media (prefers-reduced-motion: reduce){
   .len{transition:opacity .4s ease;transform:none}
   .to-giay.len,.hien .to-giay.len{transform:none}
   .may,.nhac svg,.cham.sai,.sao .nhay,.nut-nhac.goi-y{animation:none}
@@ -359,154 +400,7 @@ div.ban-ngan, div.ban-dai{width:100%;display:flex;flex-direction:column;align-it
 `;
 
 const NHAC_JS = NHAC ? JSON.stringify(NHAC) : 'null';
-const JS = `
-(function(){
-  var MAU = ${JSON.stringify(MAU)};
-  var MAT_MA = ${JSON.stringify(MAT_MA)};
-  var goc = document.documentElement;
-  document.body.classList.add('khoa');
-
-  /* ----- màn nhập mật mã ----- */
-  var cong = document.getElementById('cong'), cham = document.getElementById('cham'), bao = document.getElementById('bao');
-  var nhap = '', xong = false;
-  function veCham(){ for (var i = 0; i < cham.children.length; i++) cham.children[i].className = i < nhap.length ? 'co' : ''; }
-  function moCong(){
-    xong = true; cham.classList.add('dung'); bao.textContent = '';
-    setTimeout(function(){
-      cong.classList.add('mo'); cong.setAttribute('aria-hidden', 'true'); document.body.classList.remove('khoa');
-      document.getElementById('truyen').removeAttribute('inert');
-      window.scrollTo(0, 0); doMoc(); capNhat();
-      setTimeout(function(){ document.querySelector('.khuc').classList.add('hien'); }, 500);
-    }, 420);
-    batNhac();
-  }
-  function bam(k){
-    if (xong) return;
-    if (k === 'xoa') { nhap = nhap.slice(0, -1); veCham(); return; }
-    if (nhap.length >= MAT_MA.length) return;
-    nhap += k; bao.textContent = ''; veCham();
-    if (nhap.length === MAT_MA.length) {
-      if (nhap === MAT_MA) moCong();
-      else {
-        cham.classList.remove('sai'); void cham.offsetWidth; cham.classList.add('sai');
-        bao.textContent = 'Chưa đúng rồi, thử lại nha.';
-        setTimeout(function(){ nhap = ''; veCham(); }, 440);
-      }
-    }
-  }
-  document.getElementById('phim').addEventListener('click', function(e){
-    moAm(); // trình duyệt chỉ cho phát tiếng sau khi người xem bấm, nên mở loa ngay lần bấm đầu
-    var b = e.target.closest('button'); if (b) bam(b.getAttribute('data-k'));
-  });
-  document.addEventListener('keydown', function(e){
-    if (xong) return;
-    moAm();
-    if (/^[0-9]$/.test(e.key)) bam(e.key); else if (e.key === 'Backspace') bam('xoa');
-  });
-
-  /* ----- trời đổi màu theo độ kéo ----- */
-  var khuc = [].slice.call(document.querySelectorAll('.khuc'));
-  var matTroi = document.getElementById('mat-troi'), sanKhau = document.getElementById('san-khau');
-  var moc = [];
-  function doMoc(){
-    var ih = window.innerHeight, cao = goc.scrollHeight;
-    moc = khuc.map(function(k){ return Math.min(k.offsetTop + k.offsetHeight / 2, cao - ih / 2); });
-    moc[0] = ih / 2;
-  }
-  function hex(h){ return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
-  function pha(a, b, k){ a = hex(a); b = hex(b); return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * k) + ',' + Math.round(a[1] + (b[1] - a[1]) * k) + ',' + Math.round(a[2] + (b[2] - a[2]) * k) + ')'; }
-  function capNhat(){
-    cho = false;
-    var giua = window.scrollY + window.innerHeight / 2, n = moc.length - 1, vt = n;
-    if (giua <= moc[0]) vt = 0;
-    else for (var i = 0; i < n; i++) if (giua < moc[i + 1]) { vt = i + (giua - moc[i]) / Math.max(1, moc[i + 1] - moc[i]); break; }
-    var i0 = Math.min(Math.floor(vt), n - 1), k = vt - i0, A = MAU[i0], B = MAU[i0 + 1], s = goc.style;
-    for (var j = 0; j < 3; j++) { s.setProperty('--t' + (j + 1), pha(A.t[j], B.t[j], k)); s.setProperty('--d' + (j + 1), pha(A.d[j], B.d[j], k)); }
-    s.setProperty('--mt', pha(A.mt, B.mt, k)); s.setProperty('--may', pha(A.may, B.may, k));
-    s.setProperty('--suong', (A.suong + (B.suong - A.suong) * k).toFixed(3));
-    // mặt trời mọc bên phải, lên đỉnh lúc giữa trưa, lặn về bên trái như trong tờ tranh cuối
-    var q = vt / n, w = sanKhau.clientWidth, h = sanKhau.clientHeight;
-    var sn = Math.sin(Math.PI * (0.06 + 0.86 * q));
-    var x = (0.88 - 0.74 * q) * w, y = (0.70 - 0.64 * sn * sn) * h;
-    matTroi.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
-    matTroi.style.opacity = Math.max(0, Math.min(1, n - vt)).toFixed(3);
-    s.setProperty('--sao', ((A.sao || 0) + ((B.sao || 0) - (A.sao || 0)) * k).toFixed(3));
-  }
-  var cho = false;
-  function goi(){ if (!cho) { cho = true; requestAnimationFrame(capNhat); } }
-  window.addEventListener('scroll', goi, { passive: true });
-  window.addEventListener('resize', function(){ doMoc(); goi(); });
-  window.addEventListener('load', function(){ doMoc(); goi(); });
-  doMoc(); capNhat();
-
-  /* ----- chữ chạy lên khi khúc vào vùng giữa màn hình, kéo ngược lên thì chạy lại ----- */
-  /* ----- nhạc: bản "lá thư" lặp suốt lúc đọc, tới màn cuối chuyển sang "sinh nhật" -----
-     Dùng Web Audio để chuyển bài mượt và chỉnh được âm lượng trên iPhone. */
-  var NHAC = ${NHAC_JS};
-  var imLang = null, am = null, loaChinh = null, loa = {}, bai = {}, nguon = {}, choPhat = false, tatTieng = false, oCuoi = false;
-  var nutNhac = document.getElementById('nut-nhac');
-  function thanhBuffer(s){ var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; }
-  function moAm(){
-    if (am || !NHAC) return;
-    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} // iPhone gạt im lặng vẫn nghe
-    try { am = new AC(); } catch (e) { am = null; return; }
-    if (am.resume) am.resume();
-    // iPhone: phát một mẫu rỗng ngay trong lúc bấm để mở khoá loa, và chạy một tiếng im lặng bằng thẻ audio
-    // để máy chuyển sang chế độ phát nhạc (gạt im lặng vẫn nghe, kể cả trong khung xem của ứng dụng)
-    try { var r = am.createBufferSource(); r.buffer = am.createBuffer(1, 1, 22050); r.connect(am.destination); r.start(0); } catch (e) {}
-    try { imLang = new Audio('data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA'); imLang.loop = true; imLang.setAttribute('playsinline', ''); var h = imLang.play(); if (h && h.catch) h.catch(function(){}); } catch (e) {}
-    loaChinh = am.createGain(); loaChinh.gain.value = 0.85; loaChinh.connect(am.destination);
-    ['thu', 'sinhNhat'].forEach(function(k){
-      loa[k] = am.createGain(); loa[k].gain.value = 0; loa[k].connect(loaChinh);
-      am.decodeAudioData(thanhBuffer(NHAC[k]), function(b){ bai[k] = b; if (k === 'thu' && choPhat) phatThu(); }, function(){});
-    });
-  }
-  function chay(k){
-    if (nguon[k]) { try { nguon[k].stop(); } catch (e) {} }
-    var n = am.createBufferSource(); n.buffer = bai[k]; n.loop = true; n.connect(loa[k]); n.start(0); nguon[k] = n;
-  }
-  function chinh(k, muc, nhanh){ if (loa[k]) { var g = loa[k].gain; g.cancelScheduledValues(am.currentTime); g.setTargetAtTime(muc, am.currentTime, nhanh || 0.5); } }
-  function phatThu(){ choPhat = false; if (!nguon.thu) chay('thu'); chinh('thu', oCuoi ? 0 : 1, 0.8); }
-  function datNut(tat){
-    tatTieng = tat;
-    nutNhac.setAttribute('aria-pressed', tat ? 'true' : 'false');
-    nutNhac.setAttribute('aria-label', tat ? 'Bật nhạc' : 'Tắt nhạc');
-  }
-  function batNhac(){
-    if (!am) return;
-    if (am.resume) am.resume();
-    if (bai.thu) phatThu(); else choPhat = true;
-    nutNhac.hidden = false;
-    setTimeout(function(){ if (am.state !== 'running' && !tatTieng) { datNut(true); nutNhac.classList.add('goi-y'); } }, 1500);
-  }
-  function nhacCuoi(vao){
-    oCuoi = vao;
-    if (!am || !bai.thu) return;
-    if (vao) {
-      if (bai.sinhNhat) { chay('sinhNhat'); loa.sinhNhat.gain.value = 0; chinh('sinhNhat', 1, 0.35); }
-      chinh('thu', 0, 0.35);
-    } else {
-      chinh('sinhNhat', 0, 0.4); chinh('thu', 1, 0.8);
-    }
-  }
-  nutNhac.addEventListener('click', function(){
-    if (!am) return;
-    nutNhac.classList.remove('goi-y');
-    datNut(!tatTieng);
-    if (tatTieng) { am.suspend(); if (imLang) imLang.pause(); }
-    else { am.resume(); if (imLang) { var h = imLang.play(); if (h && h.catch) h.catch(function(){}); } if (bai.thu && !nguon.thu) phatThu(); }
-  });
-  // lỡ trình duyệt chưa cho phát ở lần bấm mật mã thì lần chạm kế tiếp bất kỳ đâu sẽ mở lại loa
-  document.addEventListener('click', function(e){
-    if (am && xong && !tatTieng && am.state !== 'running' && e.target !== nutNhac && !nutNhac.contains(e.target)) am.resume();
-  }, true);
-  document.addEventListener('visibilitychange', function(){
-    if (!am) return;
-    if (document.hidden) am.suspend(); else if (!tatTieng && xong) am.resume();
-  });
-
-  /* ----- pháo hoa ở màn cuối ----- */
+const JS_PHAO_HOA = `  /* ----- pháo hoa ở màn cuối ----- */
   var giam = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var cv = document.getElementById('phao-hoa'), ctx = cv.getContext && cv.getContext('2d');
   var MAU_PHAO = ['#FFD67A', '#FF9FB4', '#9FD8EC', '#FFF4D6', '#C9B8F0', '#FFB36B'];
@@ -556,7 +450,283 @@ const JS = `
     dangBan = bat;
     if (bat && !dangVe) { dangVe = true; requestAnimationFrame(khung); }
   }
+  window.addEventListener('resize', function(){ if (dangVe) coGian(); });`;
+const JS_THEO_DOAN = `  /* ----- hiệu ứng theo từng đoạn thư: đọc tới đoạn nào, trời động theo hình ảnh của đoạn đó -----
+     Mỗi đoạn mang data-hu (gio, den, sao-bang, chuong, tim, tuyet). Vẽ trên một canvas nằm sau chữ. */
+  var giam = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cv = document.getElementById('phao-hoa'), ctx = cv.getContext && cv.getContext('2d');
+  var MAU_HU = ${JSON.stringify(MAU_HIEU_UNG)};
+  var hu = null, hat = [], dangVe = false, cw = 0, ch = 0, lan = 0, truoc = 0, choNap = true;
+  function coGian(){
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cw = cv.clientWidth; ch = cv.clientHeight; cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function ng(a, b){ return a + Math.random() * (b - a); }
+  function chon(a){ return a[Math.floor(Math.random() * a.length)]; }
+  function datHu(ten){
+    if (giam || !ctx) return;
+    ten = ten || null;
+    if (ten === hu) return;
+    hu = ten; lan = 0; choNap = true;
+    if (hu) { coGian(); if (!dangVe) { dangVe = true; truoc = 0; requestAnimationFrame(khung); } }
+  }
+  // chỗ hai tháp nhà thờ trên nền (nền vẽ 600x420, bám đáy, phủ 52% chiều cao sân khấu)
+  function thap(){ var k = Math.max(cw / 600, ch * 0.52 / 420); return { x: cw / 2, y: ch - (420 - 150) * k }; }
+  var SINH = {
+    gio: function(){
+      if (Math.random() < 0.45) hat.push({ loai: 'vet', x: ng(-160, cw * 0.3), y: ch * ng(0.08, 0.7), vx: ng(0.5, 0.9), vy: 0, dai: ng(60, 150), cong: ng(-8, 8), t: 0, song: 2200 });
+      else hat.push({ loai: 'la', x: -20, y: ch * ng(0.05, 0.85), vx: ng(0.22, 0.42), vy: ng(-0.01, 0.03), r: ng(6, 11), goc: ng(0, 6.28), xoay: ng(-0.006, 0.006), mau: chon(['#E8B04A', '#D9773A', '#9CC27A', '#F2D27A', '#FFB3C4']), t: 0, song: 7000 });
+      return 90;
+    },
+    den: function(){
+      if (choNap) { choNap = false; for (var i = 0; i < 12; i++) SINH.den(); }
+      if (hat.length < 46) hat.push({ loai: 'dom', x: cw * ng(0.02, 0.98), y: ch * ng(0.3, 0.95), vx: 0, vy: ng(-0.008, -0.002), r: ng(3, 12), mau: chon(MAU_HU.slice(1)), t: 0, song: ng(3500, 6500), pha: ng(0, 6.28) });
+      return 180;
+    },
+    'sao-bang': function(){
+      hat.push({ loai: 'sb', x: cw * ng(0.35, 1.05), y: ch * ng(0.02, 0.26), vx: -ng(0.5, 0.8), vy: ng(0.22, 0.36), t: 0, song: 1300 });
+      for (var i = 0; i < 3; i++) hat.push({ loai: 'dom', x: cw * ng(0.05, 0.95), y: ch * ng(0.03, 0.45), vx: 0, vy: 0, r: ng(1.5, 3), mau: '#FFF6DE', t: 0, song: ng(1500, 3000), pha: ng(0, 6.28) });
+      return ng(700, 1400);
+    },
+    chuong: function(){
+      var p = thap();
+      hat.push({ loai: 'vong', x: p.x, y: p.y, vx: 0, vy: 0, t: 0, song: 2800 });
+      for (var i = 0; i < 3; i++) hat.push({ loai: 'not', x: p.x + ng(-cw * 0.35, cw * 0.35), y: p.y + ng(-10, 40), vx: 0, vy: -ng(0.03, 0.06), ky: chon(['♪', '♫', '♩']), co: ng(16, 26), t: ng(-900, 0), song: 4200 });
+      return 1200;
+    },
+    tim: function(){
+      hat.push({ loai: 'tim', x: cw * ng(0.06, 0.94), y: ch + 20, vx: 0, vy: -ng(0.06, 0.12), r: ng(6, 14), mau: chon(['#FF8FA8', '#FF6F8E', '#FFB3C4', '#E84A6A', '#FFD1DC']), t: 0, song: 9000, pha: ng(0, 6.28) });
+      return 240;
+    },
+    tuyet: function(){
+      var n = choNap ? 90 : 1; choNap = false;
+      for (var i = 0; i < n && hat.length < 160; i++) hat.push({ loai: 'bong', x: cw * Math.random(), y: n > 1 ? ch * Math.random() : -8, vx: 0, vy: ng(0.03, 0.08), r: ng(0.9, 3.2), t: 0, song: 30000, pha: ng(0, 6.28) });
+      return 45;
+    },
+  };
+  function tim(x, y, r){
+    ctx.beginPath(); ctx.moveTo(x, y + r * 0.9);
+    ctx.bezierCurveTo(x - r * 1.6, y - r * 0.2, x - r * 0.7, y - r * 1.3, x, y - r * 0.45);
+    ctx.bezierCurveTo(x + r * 0.7, y - r * 1.3, x + r * 1.6, y - r * 0.2, x, y + r * 0.9);
+    ctx.fill();
+  }
+  function ve(h, a){
+    switch (h.loai) {
+      case 'vet':
+        ctx.globalAlpha = a * 0.5; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.8; ctx.beginPath();
+        ctx.moveTo(h.x, h.y); ctx.quadraticCurveTo(h.x + h.dai / 2, h.y + h.cong, h.x + h.dai, h.y); ctx.stroke(); break;
+      case 'la':
+        h.goc += h.xoay * 16; ctx.globalAlpha = a * 0.9; ctx.fillStyle = h.mau; ctx.save();
+        ctx.translate(h.x, h.y + Math.sin(h.t / 380) * 10); ctx.rotate(h.goc + h.t / 500); ctx.beginPath(); ctx.ellipse(0, 0, h.r, h.r * 0.45, 0, 0, 6.2832); ctx.fill(); ctx.restore(); break;
+      case 'dom':
+        var nh = 0.65 + 0.35 * Math.sin(h.t / 260 + h.pha);
+        ctx.fillStyle = h.mau; ctx.globalAlpha = a * 0.28 * nh; ctx.beginPath(); ctx.arc(h.x, h.y, h.r * 2.2, 0, 6.2832); ctx.fill();
+        ctx.globalAlpha = a * 0.9 * nh; ctx.beginPath(); ctx.arc(h.x, h.y, h.r * 0.45, 0, 6.2832); ctx.fill(); break;
+      case 'sb':
+        var g = ctx.createLinearGradient(h.x, h.y, h.x - h.vx * 220, h.y - h.vy * 220);
+        g.addColorStop(0, 'rgba(255,250,232,' + a + ')'); g.addColorStop(1, 'rgba(255,250,232,0)');
+        ctx.globalAlpha = 1; ctx.strokeStyle = g; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(h.x, h.y); ctx.lineTo(h.x - h.vx * 220, h.y - h.vy * 220); ctx.stroke();
+        ctx.fillStyle = '#FFFBEA'; ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(h.x, h.y, 2.2, 0, 6.2832); ctx.fill(); break;
+      case 'vong':
+        var k = h.t / h.song; ctx.globalAlpha = (1 - k) * 0.55; ctx.strokeStyle = '#FFE08A'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(h.x, h.y, 14 + k * cw * 0.55, (14 + k * cw * 0.55) * 0.42, 0, 0, 6.2832); ctx.stroke(); break;
+      case 'not':
+        if (h.t < 0) break;
+        ctx.globalAlpha = a * 0.9; ctx.fillStyle = '#FFE08A'; ctx.font = h.co.toFixed(0) + 'px Georgia,serif';
+        ctx.fillText(h.ky, h.x + Math.sin(h.t / 420) * 12, h.y); break;
+      case 'tim':
+        ctx.globalAlpha = a * 0.85; ctx.fillStyle = h.mau; tim(h.x + Math.sin(h.t / 520 + h.pha) * 16, h.y, h.r); break;
+      case 'bong':
+        ctx.globalAlpha = 0.55 + h.r * 0.12; ctx.fillStyle = '#FFFFFF'; ctx.beginPath();
+        ctx.arc(h.x + Math.sin(h.t / 700 + h.pha) * 8, h.y, h.r, 0, 6.2832); ctx.fill(); break;
+    }
+  }
+  function khung(ts){
+    var dt = truoc ? Math.min(50, ts - truoc) : 16; truoc = ts;
+    if (!hu && !hat.length) { ctx.clearRect(0, 0, cw, ch); dangVe = false; return; }
+    requestAnimationFrame(khung);
+    ctx.clearRect(0, 0, cw, ch);
+    if (hu && SINH[hu]) { lan -= dt; if (lan <= 0) lan = SINH[hu](); }
+    for (var i = hat.length - 1; i >= 0; i--) {
+      var h = hat[i];
+      h.t += dt; h.x += h.vx * dt; h.y += h.vy * dt * (h.loai === 'bong' ? 0.6 + h.r * 0.25 : 1);
+      var ra = h.x > cw + 200 || h.y > ch + 30 || h.y < -40;
+      // đổi đoạn: hạt của hiệu ứng cũ tắt nhanh hơn
+      if (h.loai !== 'vong' && !hu && h.t < h.song - 700) h.t = h.song - 700;
+      if (h.t >= h.song || ra) { hat.splice(i, 1); continue; }
+      ve(h, Math.max(0, Math.min(1, h.t / 400, (h.song - h.t) / 700)));
+    }
+    ctx.globalAlpha = 1;
+  }
+  // màn cuối do lớp quan sát từng đoạn lo; giữ tên này cho phần "xem lại từ đầu"
+  function phaoHoa(bat){ if (!bat) datHu(null); }
   window.addEventListener('resize', function(){ if (dangVe) coGian(); });
+  var thay = [];
+  function apHu(){
+    if (document.body.classList.contains('khoa')) return;
+    datHu(thay.length ? thay[thay.length - 1].getAttribute('data-hu') : null);
+  }
+  if ('IntersectionObserver' in window) {
+    var ioHu = new IntersectionObserver(function(ds){
+      ds.forEach(function(d){
+        var i = thay.indexOf(d.target);
+        if (d.isIntersecting && i < 0) thay.push(d.target);
+        if (!d.isIntersecting && i >= 0) thay.splice(i, 1);
+      });
+      apHu();
+    }, { rootMargin: '-48% 0px -48% 0px', threshold: 0 }); // dải mỏng giữa màn hình: mỗi lúc chỉ một màn
+    [].forEach.call(document.querySelectorAll('[data-hu]'), function(el){ ioHu.observe(el); });
+  }`;
+const JS = `
+(function(){
+  var MAU = ${JSON.stringify(MAU)};
+  var MAT_MA = ${JSON.stringify(MAT_MA)};
+  var MT = ${JSON.stringify(MAT_TROI)};
+  var goc = document.documentElement;
+  document.body.classList.add('khoa');${CO_BAN_NGAN ? '' : "\n  document.body.classList.add('doc-dai'); // thiệp chỉ có một bản thư"}
+
+  /* ----- màn nhập mật mã ----- */
+  var cong = document.getElementById('cong'), cham = document.getElementById('cham'), bao = document.getElementById('bao');
+  var nhap = '', xong = false;
+  function veCham(){ for (var i = 0; i < cham.children.length; i++) cham.children[i].className = i < nhap.length ? 'co' : ''; }
+  function moCong(){
+    xong = true; cham.classList.add('dung'); bao.textContent = '';
+    setTimeout(function(){
+      cong.classList.add('mo'); cong.setAttribute('aria-hidden', 'true'); document.body.classList.remove('khoa');
+      document.getElementById('truyen').removeAttribute('inert');
+      window.scrollTo(0, 0); doMoc(); capNhat();
+      setTimeout(function(){ document.querySelector('.khuc').classList.add('hien'); }, 500);${HIEU_UNG === 'theo-doan' ? '\n      setTimeout(apHu, 700);' : ''}
+    }, 420);
+    batNhac();
+  }
+  function bam(k){
+    if (xong) return;
+    if (k === 'xoa') { nhap = nhap.slice(0, -1); veCham(); return; }
+    if (nhap.length >= MAT_MA.length) return;
+    nhap += k; bao.textContent = ''; veCham();
+    if (nhap.length === MAT_MA.length) {
+      if (nhap === MAT_MA) moCong();
+      else {
+        cham.classList.remove('sai'); void cham.offsetWidth; cham.classList.add('sai');
+        bao.textContent = 'Chưa đúng rồi, thử lại nha.';
+        setTimeout(function(){ nhap = ''; veCham(); }, 440);
+      }
+    }
+  }
+  document.getElementById('phim').addEventListener('click', function(e){
+    moAm(); // trình duyệt chỉ cho phát tiếng sau khi người xem bấm, nên mở loa ngay lần bấm đầu
+    var b = e.target.closest('button'); if (b) bam(b.getAttribute('data-k'));
+  });
+  document.addEventListener('keydown', function(e){
+    if (xong) return;
+    moAm();
+    if (/^[0-9]$/.test(e.key)) bam(e.key); else if (e.key === 'Backspace') bam('xoa');
+  });
+
+  /* ----- trời đổi màu theo độ kéo ----- */
+  var khuc = [].slice.call(document.querySelectorAll('.khuc'));
+  var matTroi = document.getElementById('mat-troi'), sanKhau = document.getElementById('san-khau');
+  var moc = [];
+  function doMoc(){
+    var ih = window.innerHeight, cao = goc.scrollHeight;
+    moc = khuc.map(function(k){ return Math.min(k.offsetTop + k.offsetHeight / 2, cao - ih / 2); });
+    moc[0] = ih / 2;
+  }
+  function hex(h){ return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+  function pha(a, b, k){ a = hex(a); b = hex(b); return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * k) + ',' + Math.round(a[1] + (b[1] - a[1]) * k) + ',' + Math.round(a[2] + (b[2] - a[2]) * k) + ')'; }
+  function capNhat(){
+    cho = false;
+    var giua = window.scrollY + window.innerHeight / 2, n = moc.length - 1, vt = n;
+    if (giua <= moc[0]) vt = 0;
+    else for (var i = 0; i < n; i++) if (giua < moc[i + 1]) { vt = i + (giua - moc[i]) / Math.max(1, moc[i + 1] - moc[i]); break; }
+    var i0 = Math.min(Math.floor(vt), n - 1), k = vt - i0, A = MAU[i0], B = MAU[i0 + 1], s = goc.style;
+    for (var j = 0; j < 3; j++) { s.setProperty('--t' + (j + 1), pha(A.t[j], B.t[j], k)); s.setProperty('--d' + (j + 1), pha(A.d[j], B.d[j], k)); }
+    s.setProperty('--mt', pha(A.mt, B.mt, k)); s.setProperty('--may', pha(A.may, B.may, k));
+    s.setProperty('--suong', (A.suong + (B.suong - A.suong) * k).toFixed(3));
+    // mặt trời đi theo vòng cung trong file thiệp (MAT_TROI), tắt dần trước màn TAT
+    var q = vt / n, w = sanKhau.clientWidth, h = sanKhau.clientHeight;
+    var sn = Math.sin(Math.PI * (MT.goc[0] + (MT.goc[1] - MT.goc[0]) * q));
+    var x = (MT.x[0] + (MT.x[1] - MT.x[0]) * q) * w, y = (0.70 - 0.64 * sn * sn) * h;
+    matTroi.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
+    matTroi.style.opacity = Math.max(0, Math.min(1, (MT.tat == null ? n : MT.tat) - vt)).toFixed(3);
+    s.setProperty('--sao', ((A.sao || 0) + ((B.sao || 0) - (A.sao || 0)) * k).toFixed(3));
+  }
+  var cho = false;
+  function goi(){ if (!cho) { cho = true; requestAnimationFrame(capNhat); } }
+  window.addEventListener('scroll', goi, { passive: true });
+  window.addEventListener('resize', function(){ doMoc(); goi(); });
+  window.addEventListener('load', function(){ doMoc(); goi(); });
+  doMoc(); capNhat();
+
+  /* ----- chữ chạy lên khi khúc vào vùng giữa màn hình, kéo ngược lên thì chạy lại ----- */
+  /* ----- nhạc: bản "lá thư" lặp suốt lúc đọc, tới màn cuối chuyển sang "sinh nhật" -----
+     Dùng Web Audio để chuyển bài mượt và chỉnh được âm lượng trên iPhone. */
+  var NHAC = ${NHAC_JS};
+  var imLang = null, am = null, loaChinh = null, loa = {}, bai = {}, nguon = {}, choPhat = false, tatTieng = false, oCuoi = false;
+  var nutNhac = document.getElementById('nut-nhac');
+  function thanhBuffer(s){ var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; }
+  function moAm(){
+    if (am || !NHAC) return;
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} // iPhone gạt im lặng vẫn nghe
+    try { am = new AC(); } catch (e) { am = null; return; }
+    if (am.resume) am.resume();
+    // iPhone: phát một mẫu rỗng ngay trong lúc bấm để mở khoá loa, và chạy một tiếng im lặng bằng thẻ audio
+    // để máy chuyển sang chế độ phát nhạc (gạt im lặng vẫn nghe, kể cả trong khung xem của ứng dụng)
+    try { var r = am.createBufferSource(); r.buffer = am.createBuffer(1, 1, 22050); r.connect(am.destination); r.start(0); } catch (e) {}
+    try { imLang = new Audio('data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA'); imLang.loop = true; imLang.setAttribute('playsinline', ''); var h = imLang.play(); if (h && h.catch) h.catch(function(){}); } catch (e) {}
+    loaChinh = am.createGain(); loaChinh.gain.value = 0.85; loaChinh.connect(am.destination);
+    ['thu', 'cuoi'].forEach(function(k){
+      loa[k] = am.createGain(); loa[k].gain.value = 0; loa[k].connect(loaChinh);
+      am.decodeAudioData(thanhBuffer(NHAC[k]), function(b){ bai[k] = b; if (k === 'thu' && choPhat) phatThu(); }, function(){});
+    });
+  }
+  function chay(k){
+    if (nguon[k]) { try { nguon[k].stop(); } catch (e) {} }
+    var n = am.createBufferSource(); n.buffer = bai[k]; n.loop = true; n.connect(loa[k]); n.start(0); nguon[k] = n;
+  }
+  function chinh(k, muc, nhanh){ if (loa[k]) { var g = loa[k].gain; g.cancelScheduledValues(am.currentTime); g.setTargetAtTime(muc, am.currentTime, nhanh || 0.5); } }
+  function phatThu(){ choPhat = false; if (!nguon.thu) chay('thu'); chinh('thu', oCuoi ? 0 : 1, 0.8); }
+  function datNut(tat){
+    tatTieng = tat;
+    nutNhac.setAttribute('aria-pressed', tat ? 'true' : 'false');
+    nutNhac.setAttribute('aria-label', tat ? 'Bật nhạc' : 'Tắt nhạc');
+  }
+  function batNhac(){
+    if (!am) return;
+    if (am.resume) am.resume();
+    if (bai.thu) phatThu(); else choPhat = true;
+    nutNhac.hidden = false;
+    setTimeout(function(){ if (am.state !== 'running' && !tatTieng) { datNut(true); nutNhac.classList.add('goi-y'); } }, 1500);
+  }
+  function nhacCuoi(vao){
+    oCuoi = vao;
+    if (!am || !bai.thu) return;
+    if (vao) {
+      if (bai.cuoi) { chay('cuoi'); loa.cuoi.gain.value = 0; chinh('cuoi', 1, 0.35); }
+      chinh('thu', 0, 0.35);
+    } else {
+      chinh('cuoi', 0, 0.4); chinh('thu', 1, 0.8);
+    }
+  }
+  nutNhac.addEventListener('click', function(){
+    if (!am) return;
+    nutNhac.classList.remove('goi-y');
+    datNut(!tatTieng);
+    if (tatTieng) { am.suspend(); if (imLang) imLang.pause(); }
+    else { am.resume(); if (imLang) { var h = imLang.play(); if (h && h.catch) h.catch(function(){}); } if (bai.thu && !nguon.thu) phatThu(); }
+  });
+  // lỡ trình duyệt chưa cho phát ở lần bấm mật mã thì lần chạm kế tiếp bất kỳ đâu sẽ mở lại loa
+  document.addEventListener('click', function(e){
+    if (am && xong && !tatTieng && am.state !== 'running' && e.target !== nutNhac && !nutNhac.contains(e.target)) am.resume();
+  }, true);
+  document.addEventListener('visibilitychange', function(){
+    if (!am) return;
+    if (document.hidden) am.suspend(); else if (!tatTieng && xong) am.resume();
+  });
+
+${HIEU_UNG === 'theo-doan' ? JS_THEO_DOAN : JS_PHAO_HOA}
 
   /* ----- hai nút cuối thiệp: xem lại từ đầu, hoặc đổi bản thư ----- */
   var truyen = document.getElementById('truyen');
@@ -571,7 +741,7 @@ const JS = `
       setTimeout(function(){ khuc[0].classList.add('hien'); }, 350);
     }, 460);
   }
-  document.getElementById('doi-ban').addEventListener('click', function(){ lamLai(true); });
+  ${CO_BAN_NGAN ? "document.getElementById('doi-ban').addEventListener('click', function(){ lamLai(true); });" : ''}
   document.getElementById('doc-lai').addEventListener('click', function(){ lamLai(false); });
 
   if ('IntersectionObserver' in window) {
@@ -590,11 +760,11 @@ const JS = `
 `;
 
 const khucHtml = CAU_CHUYEN.map((k, n) => `
-  <section class="khuc">
+  <section class="khuc"${k.hu ? ` data-hu="${k.hu}"` : ''}>
     <div class="noi">
-      <div class="ban-ngan">
+      ${CO_BAN_NGAN ? `<div class="ban-ngan">
         ${!k.tho && cau(k.doan).length === 1 && THU_NGAN[n + 1].join(' ') === k.doan ? `<p class="cau-lon len">${esc(k.doan)}</p>` : dongNgan(THU_NGAN[n + 1]) + khoTho(k.tho, THU_NGAN[n + 1].length * 0.28 + 0.3)}
-      </div>
+      </div>` : ''}
       <div class="ban-dai">
         ${!k.tho && cau(k.doan).length === 1 ? `<p class="cau-lon len">${esc(k.doan)}</p>` : `<div class="la-thu len">${doanThu(k.doan)}${khoTho(k.tho, 0.4)}</div>`}
       </div>
@@ -608,8 +778,8 @@ const phim = ['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((k) => `<button t
 
 const THAN = `<!-- ============================================================
      THIỆP KÉO. File này do tools/dung-thiep.js dựng ra.
-     Muốn đổi lời hay mật mã thì sửa khối "NỘI DUNG" trong script rồi chạy lại:
-     node tools/dung-thiep.js
+     Muốn đổi lời hay mật mã thì sửa tools/thiep/${TEN_THIEP}.js rồi chạy lại:
+     node tools/dung-thiep.js ${TEN_THIEP}
      ============================================================ -->
 
 <button type="button" class="nut-nhac" id="nut-nhac" aria-label="Tắt nhạc" aria-pressed="false" hidden>
@@ -631,16 +801,16 @@ const THAN = `<!-- ============================================================
   <div class="mat-troi" id="mat-troi"></div>
   ${veSao()}
   <div class="may a"></div><div class="may b"></div><div class="may c"></div>
-  ${veDoi()}
+  ${NEN === 'sai-gon' ? veSaiGon() : veDoi()}
 </div>
 
 <main class="truyen" id="truyen" inert>
-  <section class="khuc">
+  <section class="khuc"${THU[0].hu ? ` data-hu="${THU[0].hu}"` : ''}>
     <div class="noi-dau">
-      <div class="ban-ngan">
+      ${CO_BAN_NGAN ? `<div class="ban-ngan">
         <p class="goi len" style="--i:0">${esc(MO_DAU.goi)}</p>
         ${dongNgan(THU_NGAN[0]).replace(/--i:(\d+)/g, (m, x) => `--i:${+x + 1}`)}
-      </div>
+      </div>` : ''}
       <div class="ban-dai">
         <div class="la-thu len">
           <p class="goi">${esc(MO_DAU.goi)}</p>
@@ -654,7 +824,7 @@ const THAN = `<!-- ============================================================
   </section>
 ${khucHtml}
 
-  <section class="khuc cuoi">
+  <section class="khuc cuoi"${THU[THU.length - 1].hu ? ` data-hu="${THU[THU.length - 1].hu}"` : ''}>
     <div class="noi">
       <figure class="to-giay len">
         <img src="data:image/gif;base64,${gifB64}" width="540" height="768" alt="${esc(MO_TA_GIF)}">
@@ -665,8 +835,8 @@ ${khucHtml}
         </figcaption>
       </figure>
       <div class="lua-chon len" style="--i:10">
-        <button type="button" class="nut nut-chinh" id="doi-ban"><span class="ban-ngan">${esc(NUT.dai)}</span><span class="ban-dai">${esc(NUT.ngan)}</span></button>
-        <button type="button" class="nut" id="doc-lai">${esc(NUT.lai)}</button>
+        ${CO_BAN_NGAN ? `<button type="button" class="nut nut-chinh" id="doi-ban"><span class="ban-ngan">${esc(NUT.dai)}</span><span class="ban-dai">${esc(NUT.ngan)}</span></button>` : ''}
+        <button type="button" class="nut${CO_BAN_NGAN ? '' : ' nut-chinh'}" id="doc-lai">${esc(NUT.lai)}</button>
       </div>
     </div>
   </section>
@@ -684,7 +854,7 @@ const html = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#4E5A8E">
+<meta name="theme-color" content="${MAU_CONG[0]}">
 <title>${esc(TIEU_DE_TAB)}</title>
 <style>${CSS}</style>
 </head>
@@ -693,13 +863,14 @@ ${THAN}
 </body>
 </html>
 `;
-const out = path.join(root, 'thiep.html');
+const out = path.join(root, TEN_THIEP, 'index.html');
+fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, html);
-console.log(`Đã dựng xong: thiep.html (${(html.length / 1048576).toFixed(1)} MB)`);
+console.log(`Đã dựng xong: ${TEN_THIEP}/index.html (${(html.length / 1048576).toFixed(1)} MB)`);
 
 /* ---------- bản xem thử trên Artifact (không có thẻ html, head, body) ----------
-   Chạy: node tools/dung-thiep.js đường-dẫn-file-ra.html */
-const out2 = process.argv[2];
+   Chạy: node tools/dung-thiep.js tên-thiệp đường-dẫn-file-ra.html */
+const out2 = process.argv[3];
 if (out2) {
   fs.writeFileSync(out2, `<title>${esc(TIEU_DE_TAB)}</title>
 <meta name="claude:viewport-fit-sides" content="cover">

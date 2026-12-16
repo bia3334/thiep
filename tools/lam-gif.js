@@ -2,16 +2,19 @@
 'use strict';
 /* ============================================================
    LÀM GIF ĐUNG ĐƯA TỪ phac-thao.html
-   Chạy:  node tools/lam-gif.js                              → phac-thao.gif (rộng 540px, 40 khung, lặp 4 giây)
+   Chạy:  node tools/lam-gif.js                              → sinh-nhat/phac-thao.gif (rộng 540px, 40 khung, lặp 4 giây)
           node tools/lam-gif.js 720 48                       → rộng 720px, 48 khung
-          node tools/lam-gif.js 540 40 phac-thao-la-mozza    → làm GIF cho cảnh La Mozza
+          node tools/lam-gif.js 540 40 sinh-nhat/phac-thao-la-mozza    → làm GIF cho cảnh La Mozza
+          Tham số thứ ba là đường dẫn cảnh tính từ gốc repo, không kèm đuôi.
 
    Cách làm: mở trang bằng trình duyệt không giao diện, bật lớp "dong" cho tranh,
    dừng mọi chuyển động rồi tua tới từng mốc thời gian để chụp, cuối cùng ghép bằng ffmpeg.
    Mọi chuyển động có chu kỳ 4 giây hoặc 2 giây nên khung cuối nối liền khung đầu.
    Cần: playwright (npm i playwright) và ffmpeg.
    ============================================================ */
-const { chromium } = require('playwright');
+// playwright đủ bộ, hoặc playwright-core chạy bằng Edge/Chrome có sẵn trên máy (đặt PW_KENH=msedge hoặc chrome)
+const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('playwright-core'); } })();
+const MO = { channel: process.env.PW_KENH || undefined };
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
@@ -21,16 +24,16 @@ const RONG = parseInt(process.argv[2] || '540', 10);
 const KHUNG = parseInt(process.argv[3] || '40', 10);
 const CHU_KY = 4000; // mili giây
 const root = path.join(__dirname, '..');
-const TEP = process.argv[4] || 'phac-thao'; // tên file cảnh, không kèm đuôi
+const TEP = process.argv[4] || 'sinh-nhat/phac-thao'; // tên file cảnh, không kèm đuôi
 const html = path.join(root, TEP + '.html');
 const gif = path.join(root, TEP + '.gif');
 
 (async () => {
   const tam = fs.mkdtempSync(path.join(os.tmpdir(), 'khung-gif-'));
   const cao = Math.round(RONG * 1280 / 900);
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(MO);
   const page = await browser.newPage({ viewport: { width: RONG, height: cao }, deviceScaleFactor: 1 });
-  await page.goto('file://' + html);
+  await page.goto(require('url').pathToFileURL(html).href);
   await page.addStyleTag({ content: `
     html,body{margin:0!important;padding:0!important;background:#F9F6EF!important}
     .trang{max-width:none!important;padding:0!important;gap:0!important}

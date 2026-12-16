@@ -1,6 +1,8 @@
-# Nhật ký làm việc: thiệp sinh nhật Đà Lạt
+# Nhật ký làm việc: thiệp gửi Thư
 
-Cập nhật lần cuối: 12/12/2026.
+Cập nhật lần cuối: 16/12/2026.
+
+Từ 16/12 repo giữ nhiều thiệp, mỗi thiệp một thư mục (`sinh-nhat/`, `giang-sinh/`). Các mục 1 tới 8 dưới đây nói về thiệp sinh nhật; đường dẫn file trong đó là đường dẫn cũ trước khi dời (ví dụ `thiep.html` nay là `sinh-nhat/index.html`, lời thư nay nằm ở `tools/thiep/sinh-nhat.js`). Thiệp giáng sinh ở mục 10. Cách chạy script mới nhất: xem `README.md`.
 
 Phiên mới hãy đọc hết file này trước khi làm tiếp.
 
@@ -98,12 +100,20 @@ Bản xem thử thiệp kéo (Artifact riêng tư của owner): https://claude.a
 ## 6. Làm việc với script
 
 ```
-node tools/ve-phac-thao.js                          # vẽ lại cả hai file HTML
-node tools/lam-gif.js                               # GIF cảnh 01
-node tools/lam-gif.js 540 40 phac-thao-la-mozza     # GIF cảnh 02
-node tools/chup.js phac-thao-la-mozza               # chụp để soi, ảnh ra thư mục kiem-tra/
-node tools/chup.js phac-thao 1300                   # chụp lúc gió mạnh
-node tools/dung-thiep.js                            # dựng lại thiep.html (cần có GIF cảnh 02)
+node tools/ve-phac-thao.js                                    # vẽ lại mọi tờ tranh
+node tools/lam-gif.js 540 40 sinh-nhat/phac-thao              # GIF cảnh 01
+node tools/lam-gif.js 540 40 sinh-nhat/phac-thao-la-mozza     # GIF cảnh 02
+node tools/lam-gif.js 540 40 giang-sinh/phac-thao-duc-ba      # GIF cảnh 03
+node tools/chup.js sinh-nhat/phac-thao-la-mozza               # chụp để soi, ảnh ra thư mục kiem-tra/
+node tools/chup.js sinh-nhat/phac-thao 1300                   # chụp lúc gió mạnh
+node tools/dung-thiep.js sinh-nhat                            # dựng lại sinh-nhat/index.html
+node tools/dung-thiep.js giang-sinh                           # dựng lại giang-sinh/index.html
+python tools/lam-nhac.py giang-sinh                           # nhạc thiệp giáng sinh
+```
+
+Máy owner (Windows) không có playwright đủ bộ. Đã chạy được bằng `playwright-core` và Edge có sẵn: cài `playwright-core` vào một thư mục tạm, đặt `NODE_PATH` trỏ tới `node_modules` của nó và `PW_KENH=msedge`.
+
+```
 ```
 
 Thiệp kéo (`tools/dung-thiep.js`):
@@ -165,6 +175,8 @@ Những điều dễ vấp:
 | 24/11 | Vẽ lại cảnh 02 theo ảnh chụp thật của quán |
 | 24/11 | Viết nhật ký này, thêm script chụp kiểm tra |
 | 24/11 | Owner tạo repo `bia3334/thiep-sinh-nhat`, đẩy toàn bộ lịch sử lên nhánh `main` |
+| 16/12 | Repo giữ nhiều thiệp: dời thiệp sinh nhật vào `sinh-nhat/`, tách lời từng thiệp ra `tools/thiep/`, trang gốc thành danh sách, `thiep.html` chuyển hướng sang `sinh-nhat/` |
+| 16/12 | Thiệp giáng sinh bản nháp: nền Sài Gòn, cảnh 03 hai người nắm tay trước Nhà thờ Đức Bà, hiệu ứng theo từng đoạn thư, nhạc Đêm thánh vô cùng và Jingle Bells |
 | 24/11 | Owner chốt ý thiệp kéo vừa chúc sinh nhật vừa tỏ tình, mở tại La Mozza, mật mã 1314. Dựng bản khung `thiep.html` với chữ giữ chỗ |
 | 24/11 | Thiệp kéo: đổi thành "Gửi Hoa", màn khoá ghi "Hôm nay là", đưa câu của owner vào lời mở đầu và lời tỏ tình. Cảnh 02: phóng bàn ghế cho cân với người, làm lại GIF |
 | 24/11 | Màn khoá ghi nguyên câu của owner, bỏ cách tách câu ra hai chỗ |
@@ -181,3 +193,31 @@ Những điều dễ vấp:
 | 03/12 | Bản ngắn thêm ý theo góp ý của owner (quá ít thông tin), thu cỡ chữ cho vừa màn hình |
 | 03/12 | Sửa bản dài không hiện hết chữ: cả đoạn hiện cùng tờ thư, sửa độ trễ khổ thơ, bỏ kính mờ |
 | 12/12 | Owner bảo merge PR #1 (nhánh `thiep-keo`) vào `main` |
+
+## 10. Thiệp giáng sinh (`giang-sinh/`, bắt đầu 16/12)
+
+Owner chốt (16/12):
+
+- Repo giữ mọi thiệp hiện tại và sau này, mỗi thiệp một thư mục, trang gốc là danh sách thiệp.
+- Thiệp mới gửi Thư, kiểu thiệp kéo có thư như thiệp sinh nhật. Khung cảnh giáng sinh ở Việt Nam: Nhà thờ Đức Bà Sài Gòn.
+- Tranh vẽ theo ảnh owner gửi ngày 16/12 (ảnh không đưa vào repo): hai người nắm tay nhau, nhà thờ chỉ là nền. Thư mặc đầm vàng như ảnh. Anh: tóc nâu, kính gọng kim loại mảnh, áo len cổ tròn màu kem dài tay, quần trắng.
+- Mặt anh không vẽ mắt, giữ kính, cùng kiểu với cô gái.
+- Hiệu ứng chạy theo lời thư: đọc tới đoạn nào thì trời động theo hình ảnh của đoạn đó. Ví dụ của owner: câu "Anh rất yêu em, như làn gió nhẹ thoảng qua mang theo hương đất sau cơn mưa" thì có cơn gió thổi qua.
+- Owner nhờ agent viết nháp lá thư.
+
+Agent tự chọn, owner chưa duyệt:
+
+- Toàn bộ lá thư là bản nháp của agent, trừ câu về làn gió (của owner, agent sửa "làng gió" thành "làn gió"). Sáu đoạn, mỗi đoạn một hiệu ứng: gió (lá và vệt gió bay ngang), đèn phố sáng dần (đốm sáng lung linh), sao băng, chuông nhà thờ (vòng sóng lan từ hai tháp, nốt nhạc bay lên), trái tim bay lên, tuyết giả rơi ở màn cuối. Tuyết giả vì đêm Noel người Sài Gòn hay xịt tuyết ngoài phố.
+- Mật mã tạm `2412`. Câu màn khoá tạm "Sài Gòn lên đèn rồi / mình đi chơi Noel nha em". Lời chúc cuối "Giáng sinh an lành, / em yêu của anh.", ký "Chồng em". Tên tab "Giáng sinh gửi Thư". Thư chỉ có một bản, không có bản ngắn.
+- Trời đi từ hoàng hôn sang đêm Noel, mặt trời lặn bên trái ở màn đầu. Đèn trên nền (cửa sổ, dây đèn, ông sao) sáng dần theo độ tối của trời. Chữ nằm thẳng trên trời (câu một dòng, "Kéo xuống nha") đổi sang màu sáng.
+- Cảnh 03 (`giang-sinh/phac-thao-duc-ba`): nhà thờ gạch đỏ hai tháp mái tôn xám xanh, cửa sổ hoa hồng, ba cửa vòm sáng đèn, tượng Đức Mẹ trắng, cây thông Noel bên trái, dây đèn nhiều màu, hai chậu trạng nguyên, nhà cao tầng phía xa (có Bitexco, Landmark 81), trăng non. Cô gái không cầm hoa và bé thỏ vì hai người nắm tay.
+- Nhạc: "Đêm thánh vô cùng" (Stille Nacht, Gruber 1818) lúc đọc thư, "Jingle Bells" (Pierpont 1857) ở màn cuối, cả hai đã thuộc phạm vi công cộng, hộp nhạc tự tổng hợp. Agent không nghe được, owner cần nghe thử.
+- Trang danh sách ở gốc liệt kê cả hai thiệp.
+
+Việc còn mở:
+
+1. Owner duyệt hoặc sửa lá thư, câu màn khoá, mật mã, lời chúc cuối.
+2. Owner xem tranh hai người: dáng anh còn cứng, có thể cần chỉnh theo ý owner.
+3. Trang gốc trước đây chuyển thẳng tới thiệp sinh nhật, giờ là danh sách có cả thiệp giáng sinh. Ai mở đường dẫn gốc sẽ thấy cả hai thiệp. Đường dẫn cũ `.../thiep.html` vẫn vào thẳng thiệp sinh nhật.
+4. Chưa thử trên điện thoại thật. Đã chụp ở 390x844: đủ sáu hiệu ứng, không lỗi console.
+5. Thay đổi đang ở nhánh `giang-sinh`, chưa commit, chưa đẩy. GitHub Pages đăng từ `main`, nên đẩy lên `main` là trang công khai đổi ngay.
