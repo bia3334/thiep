@@ -6,7 +6,7 @@ Từ 16/12 repo giữ nhiều thiệp, mỗi thiệp một thư mục (`sinh-nha
 
 Phiên mới hãy đọc hết file này trước khi làm tiếp.
 
-Repo này (`bia3334/thiep-sinh-nhat`) là một dự án riêng, KHÔNG thuộc repo `graduation` (thiệp tốt nghiệp). Owner muốn nó nằm ở repo của riêng nó và đã phản đối việc đưa vào `graduation`, nên đừng đẩy vào đó. Các quy tắc trong `AGENTS.md` của `graduation` (mỗi khách một trang, cổng ngày sinh, thông tin buổi lễ) không áp dụng ở đây, trừ khi owner nói khác.
+Repo này (`bia3334/thiep` (đổi tên từ `thiep-sinh-nhat` ngày 16/12)) là một dự án riêng, KHÔNG thuộc repo `graduation` (thiệp tốt nghiệp). Owner muốn nó nằm ở repo của riêng nó và đã phản đối việc đưa vào `graduation`, nên đừng đẩy vào đó. Các quy tắc trong `AGENTS.md` của `graduation` (mỗi khách một trang, cổng ngày sinh, thông tin buổi lễ) không áp dụng ở đây, trừ khi owner nói khác.
 
 ## 1. Dự án là gì
 
@@ -95,7 +95,7 @@ Bản xem thử thiệp kéo (Artifact riêng tư của owner): https://claude.a
 3. Nhạc: chờ owner nghe hai bản tự soạn. Nếu owner vẫn muốn đúng "Thanh Tâm" và "Cứ Thế" thì cần owner gửi file (mua hoặc tải từ tài khoản có quyền) và chỉ đoạn. Khi đó repo nên để private.
 4. Agent chưa xem được GIF chạy liên tục, chỉ so được từng khung. Độ mượt do owner kiểm tra. Tương tự, thiệp kéo mới được chụp từng mốc ở cỡ 390x844, chưa thử trên điện thoại thật.
 5. Chưa chốt cách đưa thiệp tới tay cô ấy (đường dẫn nào, mã QR hay gửi tin nhắn). Mật mã chỉ kiểm tra ngay trên trang nên không phải là bảo mật thật.
-6. Trang công khai: https://bia3334.github.io/thiep-sinh-nhat/ (trang gốc chuyển sang `thiep.html`). Ngày 12/12 owner chọn cho Pages đăng từ nhánh `main` thay cho `thiep-keo`. Agent không đổi được vì API Pages bị proxy chặn, owner tự đổi ở Settings, Pages. Từ đó, sửa xong trên `thiep-keo` phải merge vào `main` thì trang thật mới đổi. Muốn biết Pages đang đăng từ nhánh nào: `gh api repos/bia3334/thiep-sinh-nhat/deployments` (trường `ref`). Mạng của phiên cloud không vào được github.io. Trang và repo công khai: ai có đường dẫn cũng đọc được thư và thấy mật mã trong code.
+6. Trang công khai: https://bia3334.github.io/thiep/ (trước 16/12 là `.../thiep-sinh-nhat/`, link cũ đó đã chết vì Pages không tự chuyển khi đổi tên repo). Ngày 12/12 owner chọn cho Pages đăng từ nhánh `main` thay cho `thiep-keo`. Agent không đổi được vì API Pages bị proxy chặn, owner tự đổi ở Settings, Pages. Từ đó, sửa xong trên `thiep-keo` phải merge vào `main` thì trang thật mới đổi. Muốn biết Pages đang đăng từ nhánh nào: `gh api repos/bia3334/thiep/deployments` (trường `ref`). Mạng của phiên cloud không vào được github.io. Trang và repo công khai: ai có đường dẫn cũng đọc được thư và thấy mật mã trong code.
 
 ## 6. Làm việc với script
 
@@ -174,7 +174,7 @@ Những điều dễ vấp:
 | 24/11 | Cảnh 02 sáng hơn, ngả về hoàng hôn |
 | 24/11 | Vẽ lại cảnh 02 theo ảnh chụp thật của quán |
 | 24/11 | Viết nhật ký này, thêm script chụp kiểm tra |
-| 24/11 | Owner tạo repo `bia3334/thiep-sinh-nhat`, đẩy toàn bộ lịch sử lên nhánh `main` |
+| 24/11 | Owner tạo repo `bia3334/thiep` (đổi tên từ `thiep-sinh-nhat` ngày 16/12), đẩy toàn bộ lịch sử lên nhánh `main` |
 | 16/12 | Repo giữ nhiều thiệp: dời thiệp sinh nhật vào `sinh-nhat/`, tách lời từng thiệp ra `tools/thiep/`, trang gốc thành danh sách, `thiep.html` chuyển hướng sang `sinh-nhat/` |
 | 16/12 | Thiệp giáng sinh bản nháp: nền Sài Gòn, cảnh 03 hai người nắm tay trước Nhà thờ Đức Bà, hiệu ứng theo từng đoạn thư, nhạc Đêm thánh vô cùng và Jingle Bells |
 | 24/11 | Owner chốt ý thiệp kéo vừa chúc sinh nhật vừa tỏ tình, mở tại La Mozza, mật mã 1314. Dựng bản khung `thiep.html` với chữ giữ chỗ |

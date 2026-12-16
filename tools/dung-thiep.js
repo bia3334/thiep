@@ -1094,7 +1094,11 @@ ${HIEU_UNG === 'theo-doan' ? JS_THEO_DOAN : JS_PHAO_HOA}
       ds.forEach(function(d){
         if (document.body.classList.contains('khoa')) return;
         d.target.classList.toggle('hien', d.isIntersecting);
-        if (d.target.parentNode.classList.contains('cuoi')) { phaoHoa(d.isIntersecting); nhacCuoi(d.isIntersecting); }
+        if (d.target.parentNode.classList.contains('cuoi')) {
+          phaoHoa(d.isIntersecting); nhacCuoi(d.isIntersecting);
+          // đọc tới tờ tranh: trang danh sách bỏ mờ ảnh thiệp này
+          if (d.isIntersecting) try { localStorage.setItem('da-doc-${TEN_THIEP}', '1'); } catch (e) {}
+        }
       });
     }, { rootMargin: '-12% 0px -40% 0px', threshold: 0 });
     [].forEach.call(document.querySelectorAll('.noi'), function(el){ io.observe(el); });

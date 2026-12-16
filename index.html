@@ -5,21 +5,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Thiệp gửi Thư</title>
+<link rel="stylesheet" href="tools/font-theu.css">
 <style>
-html,body{margin:0;min-height:100%;background:linear-gradient(to bottom,#2A2E68,#7A5E8E);color:#FFF8EC;font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif}
-main{max-width:480px;margin:0 auto;padding:12vh 24px 8vh;display:flex;flex-direction:column;gap:16px}
-h1{font-weight:500;font-style:italic;font-size:2rem;margin:0 0 8px}
-a{display:block;padding:18px 20px;border-radius:14px;background:rgba(255,248,236,.12);border:1.5px solid rgba(255,248,236,.5);color:inherit;text-decoration:none;font-size:1.15rem}
-a span{display:block;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.85rem;opacity:.8;margin-top:4px}
-a:focus-visible{outline:3px solid #FFD67A;outline-offset:3px}
+html,body{margin:0;min-height:100%}
+body{background:#1B1E4A radial-gradient(120% 70% at 50% 110%,#8A5E86 0%,#43376E 45%,#1B1E4A 80%) fixed;color:#FFF8EC;font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif}
+/* sao: vài chấm sáng vẽ bằng gradient */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.7;
+  background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 28% 8%,#fff,transparent),radial-gradient(1.5px 1.5px at 46% 22%,#fff,transparent),radial-gradient(1px 1px at 63% 12%,#fff,transparent),radial-gradient(2px 2px at 81% 26%,#FFE9B0,transparent),radial-gradient(1px 1px at 90% 6%,#fff,transparent),radial-gradient(1px 1px at 6% 40%,#fff,transparent),radial-gradient(1.5px 1.5px at 72% 44%,#fff,transparent),radial-gradient(1px 1px at 36% 50%,#fff,transparent)}
+main{position:relative;max-width:760px;margin:0 auto;padding:11vh 22px 8vh;text-align:center}
+h1{font-family:Charm,cursive;font-weight:700;font-size:clamp(2.6rem,9vw,3.6rem);margin:0;line-height:1.1;text-shadow:0 2px 18px rgba(255,214,122,.35)}
+.loi{margin:10px 0 44px;font-style:italic;opacity:.8;font-size:1.05rem}
+.ds{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+a{display:block;color:inherit;text-decoration:none;border-radius:18px;overflow:hidden;background:rgba(255,248,236,.08);border:1px solid rgba(255,248,236,.25);box-shadow:0 12px 40px rgba(10,8,40,.35);transition:transform .25s,border-color .25s}
+a:hover{transform:translateY(-4px);border-color:rgba(255,214,122,.7)}
+a:focus-visible{outline:3px solid #FFD67A;outline-offset:4px}
+/* ảnh mờ tới khi đọc xong thiệp (scale để mép mờ không lộ viền) */
+img{display:block;width:100%;height:300px;object-fit:cover;object-position:center 30%;filter:blur(14px) brightness(.85);transform:scale(1.12)}
+.da-doc img{filter:none;transform:none}
+.chu{display:block;padding:16px 18px 20px}
+b{display:block;font-family:Charm,cursive;font-size:1.6rem;font-weight:700}
+small{display:block;margin-top:2px;font-size:.95rem;opacity:.75}
+@media (prefers-reduced-motion:reduce){a{transition:none}a:hover{transform:none}}
 </style>
 </head>
 <body>
 <!-- Danh sách các thiệp. Mỗi thiệp nằm trong thư mục riêng, dựng bằng: node tools/dung-thiep.js <tên thư mục> -->
 <main>
   <h1>Thiệp gửi Thư</h1>
-  <a href="giang-sinh/">Giáng sinh ở Sài Gòn<span>Đêm Noel trước Nhà thờ Đức Bà</span></a>
-  <a href="sinh-nhat/">Sinh nhật ở Đà Lạt<span>Một ngày ở Đà Lạt, kết thúc tại La Mozza</span></a>
+  <p class="loi">những lá thư anh viết cho em</p>
+  <div class="ds">
+    <a href="sinh-nhat/" data-thiep="sinh-nhat"><img src="sinh-nhat/phac-thao-la-mozza.gif" alt=""><span class="chu"><b>Sinh nhật</b><small>5/12/2026</small></span></a>
+    <a href="giang-sinh/" data-thiep="giang-sinh"><img src="giang-sinh/phac-thao-duc-ba.gif" alt=""><span class="chu"><b>Giáng sinh</b><small>24/12/2026</small></span></a>
+  </div>
 </main>
+<script>
+// thiệp ghi 'da-doc-<thư mục>' khi đọc tới tờ tranh cuối; đọc rồi thì ảnh hết mờ
+document.querySelectorAll('[data-thiep]').forEach(function(a){
+  try { if (localStorage.getItem('da-doc-' + a.dataset.thiep)) a.classList.add('da-doc'); } catch (e) {}
+});
+</script>
 </body>
 </html>
