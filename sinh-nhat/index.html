@@ -148,6 +148,12 @@ div.ban-ngan, div.ban-dai{width:100%;display:flex;flex-direction:column;align-it
 .nut-nhac .loa-tat, .nut-nhac[aria-pressed="true"] .loa-bat{display:none}
 .nut-nhac[aria-pressed="true"] .loa-tat{display:block}
 .nut-nhac:focus-visible{outline:3px solid #FFD67A;outline-offset:3px}
+/* về trang danh sách mọi lá thư, góc trên bên trái, đối xứng nút nhạc */
+.nut-ve{position:fixed;z-index:5;top:calc(env(safe-area-inset-top, 0px) + 12px);left:max(12px, calc((100vw - var(--cot)) / 2 + 12px), env(safe-area-inset-left, 0px));
+  height:42px;padding:0 14px 0 10px;border-radius:21px;display:flex;align-items:center;gap:4px;font:600 .9rem/1 system-ui,sans-serif;text-decoration:none;
+  border:1.5px solid rgba(255,248,236,.75);background:rgba(46,56,76,.32);color:#FFF8EC;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-tap-highlight-color:transparent}
+.nut-ve svg{width:18px;height:18px}
+.nut-ve:focus-visible{outline:3px solid #FFD67A;outline-offset:3px}
 /* loa chưa được phép chạy: nút nhấp nháy nhẹ mời bấm */
 .nut-nhac.goi-y{animation:goi-y 1.4s ease-in-out infinite;background:rgba(255,214,122,.35);border-color:#FFD67A}
 @keyframes goi-y{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
@@ -165,6 +171,8 @@ div.ban-ngan, div.ban-dai{width:100%;display:flex;flex-direction:column;align-it
      Muốn đổi lời hay mật mã thì sửa tools/thiep/sinh-nhat.js rồi chạy lại:
      node tools/dung-thiep.js sinh-nhat
      ============================================================ -->
+
+<a class="nut-ve" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Tất cả thư</a>
 
 <button type="button" class="nut-nhac" id="nut-nhac" aria-label="Tắt nhạc" aria-pressed="false" hidden>
   <svg class="loa-bat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
