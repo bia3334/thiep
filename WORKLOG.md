@@ -214,10 +214,19 @@ Agent tự chọn, owner chưa duyệt:
 - Nhạc: "Đêm thánh vô cùng" (Stille Nacht, Gruber 1818) lúc đọc thư, "Jingle Bells" (Pierpont 1857) ở màn cuối, cả hai đã thuộc phạm vi công cộng, hộp nhạc tự tổng hợp. Agent không nghe được, owner cần nghe thử.
 - Trang danh sách ở gốc liệt kê cả hai thiệp.
 
+Owner chốt thêm (16/12, sau bản nháp):
+
+- Lá thư là của owner (thay bản nháp). Agent chỉ thêm dấu câu, chia đoạn, đổi số thành chữ. Owner duyệt các sửa: "đấu tranh với chính mình để làm những việc không muốn làm"; "bất an về chuyện cũ của anh"; câu "Anh đã từng nói với em, anh đã gác lại những câu chuyện cũ, còn những câu chuyện hiện tại và tương lai, anh sẽ đứng ra giải quyết."; thêm câu "Giáng sinh này, và những giáng sinh sau nữa, anh chỉ muốn ở bên em." trước lời cảm ơn. Câu "Đúng ngày lúc em cũng thấy cô đơn" giữ nguyên vì owner chưa duyệt sửa.
+- Mỗi câu, mỗi dòng thơ một hiệu ứng riêng. Thiệp tự cuộn, người xem chỉ đọc. Mỗi câu một dòng, không định dạng thơ.
+- Thân thư dùng phông Charm nét thường (nhúng sẵn).
+- Bỏ dãy phố Sài Gòn ở các màn thư (`NEN = 'troi'`), nhà thờ chỉ còn trong tranh cuối.
+- Hiệu ứng là nền ánh sáng WebGL (đốm nhoè, cực quang, mưa, tuyết, vầng sáng, sóng lan) cộng một hình phát sáng cho hình ảnh của câu: lữ khách, bướm, hoa, lá, giọt nước mắt, chuông, trăng, ô, đèn trời, mặt trời; các câu đầu là hình người (anh, em). Bỏ sao xoáy và lấp lánh. Bảng `CANH` trong `tools/dung-thiep.js`.
+- Câu giọt nước mắt đứng riêng một màn.
+
 Việc còn mở:
 
-1. Owner duyệt hoặc sửa lá thư, câu màn khoá, mật mã, lời chúc cuối.
+1. Owner duyệt câu màn khoá và mật mã (vẫn tạm).
 2. Owner xem tranh hai người: dáng anh còn cứng, có thể cần chỉnh theo ý owner.
 3. Trang gốc trước đây chuyển thẳng tới thiệp sinh nhật, giờ là danh sách có cả thiệp giáng sinh. Ai mở đường dẫn gốc sẽ thấy cả hai thiệp. Đường dẫn cũ `.../thiep.html` vẫn vào thẳng thiệp sinh nhật.
 4. Chưa thử trên điện thoại thật. Đã chụp ở 390x844: đủ sáu hiệu ứng, không lỗi console.
-5. Thay đổi đang ở nhánh `giang-sinh`, chưa commit, chưa đẩy. GitHub Pages đăng từ `main`, nên đẩy lên `main` là trang công khai đổi ngay.
+5. Thay đổi đã commit ở nhánh `giang-sinh`, chưa đẩy. GitHub Pages đăng từ `main`, nên đẩy lên `main` là trang công khai đổi ngay.
