@@ -93,7 +93,7 @@ Bản xem thử thiệp kéo (Artifact riêng tư của owner): https://claude.a
 3. Nhạc: chờ owner nghe hai bản tự soạn. Nếu owner vẫn muốn đúng "Thanh Tâm" và "Cứ Thế" thì cần owner gửi file (mua hoặc tải từ tài khoản có quyền) và chỉ đoạn. Khi đó repo nên để private.
 4. Agent chưa xem được GIF chạy liên tục, chỉ so được từng khung. Độ mượt do owner kiểm tra. Tương tự, thiệp kéo mới được chụp từng mốc ở cỡ 390x844, chưa thử trên điện thoại thật.
 5. Chưa chốt cách đưa thiệp tới tay cô ấy (đường dẫn nào, mã QR hay gửi tin nhắn). Mật mã chỉ kiểm tra ngay trên trang nên không phải là bảo mật thật.
-6. Trang công khai: owner đã bật GitHub Pages từ nhánh `thiep-keo` (03/12), mỗi lần đẩy lên là tự đăng lại. Địa chỉ: https://bia3334.github.io/thiep-sinh-nhat/ (trang gốc chuyển sang `thiep.html`). Mạng của phiên cloud không vào được github.io nên agent chỉ kiểm được qua danh sách deployment. Trang và repo công khai: ai có đường dẫn cũng đọc được thư và thấy mật mã trong code.
+6. Trang công khai: https://bia3334.github.io/thiep-sinh-nhat/ (trang gốc chuyển sang `thiep.html`). Ngày 12/12 owner chọn cho Pages đăng từ nhánh `main` thay cho `thiep-keo`. Agent không đổi được vì API Pages bị proxy chặn, owner tự đổi ở Settings, Pages. Từ đó, sửa xong trên `thiep-keo` phải merge vào `main` thì trang thật mới đổi. Muốn biết Pages đang đăng từ nhánh nào: `gh api repos/bia3334/thiep-sinh-nhat/deployments` (trường `ref`). Mạng của phiên cloud không vào được github.io. Trang và repo công khai: ai có đường dẫn cũng đọc được thư và thấy mật mã trong code.
 
 ## 6. Làm việc với script
 
@@ -181,3 +181,4 @@ Những điều dễ vấp:
 | 03/12 | Bản ngắn thêm ý theo góp ý của owner (quá ít thông tin), thu cỡ chữ cho vừa màn hình |
 | 03/12 | Sửa bản dài không hiện hết chữ: cả đoạn hiện cùng tờ thư, sửa độ trễ khổ thơ, bỏ kính mờ |
 | 12/12 | Owner bảo merge PR #1 (nhánh `thiep-keo`) vào `main` |
+| 12/12 | Owner chọn cho GitHub Pages đăng từ `main` |
