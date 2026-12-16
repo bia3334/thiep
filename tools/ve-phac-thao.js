@@ -651,7 +651,9 @@ function netMat() {
   return s;
 }
 
-function coGai() {
+function coGai(kieu = 'om') {
+  // kieu 'om': ôm hoa và bé thỏ (thiệp sinh nhật). 'nam-tay': hai tay buông, tay bên phải tranh nắm tay anh.
+  const om = kieu === 'om';
   const da = '#F8D9C6', daBong = '#EDBDA6', toc = '#7A4230', tocDam = '#512A1F', tocSang = '#AD6844';
   let s = '';
 
@@ -676,12 +678,24 @@ function coGai() {
   // --- đầm
   s += vayVang();
 
+  if (!om) {
+    // hai cánh tay buông dọc thân; bàn tay bên phải tranh chìa ra nắm tay anh (tay anh vẽ đè lên)
+    for (const k of [1, -1]) {
+      const X = (x) => f(x * k);
+      s += `<path class="n" fill="${da}" d="M${X(70)},152 C${X(86)},152 ${X(98)},164 ${X(100)},184 C${X(104)},220 ${X(110)},262 ${X(114)},300 C${X(118)},340 ${X(124)},380 ${X(130)},414 L${X(106)},418 C${X(100)},384 ${X(94)},344 ${X(90)},306 C${X(86)},270 ${X(78)},236 ${X(72)},204 C${X(70)},186 ${X(70)},168 ${X(70)},152 Z"/>`;
+      s += `<path fill="${daBong}" opacity=".3" d="M${X(90)},306 C${X(94)},344 ${X(100)},384 ${X(106)},418 L${X(114)},417 C${X(108)},380 ${X(102)},340 ${X(98)},304Z"/>`;
+      s += `<path fill="${da}" d="M${X(75)},155 C${X(70)},153.8 ${X(66)},154.4 ${X(65.5)},160 L${X(66)},190 L${X(76)},194 C${X(81)},180 ${X(81)},166 ${X(75)},155Z"/>`;
+      s += `<path class="n" fill="${da}" d="M${X(106)},414 C${X(101)},430 ${X(105)},448 ${X(117)},452 C${X(129)},455 ${X(137)},442 ${X(131)},411 Z"/>`;
+      s += `<path class="nm" d="M${X(110)},438 q${X(6)},4 ${X(13)},2"/>`;
+    }
+    s += beoVai();
+  }
   // --- cánh tay bên phải tranh: phải vẽ SAU váy để cẳng tay nằm trước váy
   //     (bắp tay sẽ bị bó hoa che, cẳng tay đỡ dưới bó hoa rồi vòng ra nắm cổ bó)
-  s += `<path class="n" fill="${da}" d="M70,152 C86,152 98,164 100,184 C106,226 124,272 128,308 C130,328 122,344 108,348 C80,356 46,366 14,374 L8,344 C40,338 72,326 96,312 C90,280 78,240 72,204 C70,186 70,168 70,152 Z"/>`;
-  s += `<path fill="${daBong}" opacity=".4" d="M122,334 C102,347 62,358 16,368 L14,374 C46,366 80,356 108,348 C116,346 121,341 122,334Z"/>`;
+  if (om) s += `<path class="n" fill="${da}" d="M70,152 C86,152 98,164 100,184 C106,226 124,272 128,308 C130,328 122,344 108,348 C80,356 46,366 14,374 L8,344 C40,338 72,326 96,312 C90,280 78,240 72,204 C70,186 70,168 70,152 Z"/>`;
+  if (om) s += `<path fill="${daBong}" opacity=".4" d="M122,334 C102,347 62,358 16,368 L14,374 C46,366 80,356 108,348 C116,346 121,341 122,334Z"/>`;
   // bèo nhún trên vai phải tranh, nằm trên cánh tay
-  s += beoVai();
+  if (om) s += beoVai();
 
   // --- ruy băng thả từ chỗ buộc
   const ruy = (pts, w) => {
@@ -690,9 +704,9 @@ function coGai() {
       + `<path d="${d}" fill="none" stroke="#9FD8EC" stroke-width="${w}" stroke-linecap="butt"/>`
       + `<path d="${d}" fill="none" stroke="#D5F0F8" stroke-width="${f(w * 0.25)}" stroke-linecap="butt" opacity=".9"/>`;
   };
-  s += lac(ruy([[-18, 372], [-26, 410], [-16, 450], [-28, 496]], 9), -18, 372, -7, 0.45);
-  s += lac(ruy([[-4, 370], [4, 422], [-4, 472], [10, 528]], 10), -4, 370, -6, 0.6);
-  s += lac(ruy([[-10, 372], [-10, 402], [0, 442], [-10, 478]], 8), -10, 372, -8, 0.5);
+  if (om) s += lac(ruy([[-18, 372], [-26, 410], [-16, 450], [-28, 496]], 9), -18, 372, -7, 0.45);
+  if (om) s += lac(ruy([[-4, 370], [4, 422], [-4, 472], [10, 528]], 10), -4, 370, -6, 0.6);
+  if (om) s += lac(ruy([[-10, 372], [-10, 402], [0, 442], [-10, 478]], 8), -10, 372, -8, 0.5);
 
   // --- đầu (nghiêng nhẹ về phía bó hoa)
   s += '<g transform="rotate(4 0 118)">';
@@ -740,6 +754,7 @@ function coGai() {
   s += `<circle cx="45" cy="82" r="3.4" fill="#FFFFFF" stroke="${INK}" stroke-width="1.2"/>`;
   s += '</g>';
 
+  if (!om) return s;
   // --- bó hoa (bó đứng yên, từng bông lay theo gió)
   s += boHoa();
 
@@ -764,6 +779,74 @@ function coGai() {
 
   // --- hai tai thêu chữ và hai tay thỏ vắt lên cánh tay
   s += thoTruoc();
+  return s;
+}
+
+
+/* ============================================================
+   ANH: vẽ theo ảnh owner gửi ngày 16/12 (ảnh không đưa vào repo).
+   Tóc nâu rối nhẹ, mái phủ trán, kính gọng kim loại mảnh, không vẽ mắt (cùng kiểu với cô gái),
+   áo len cổ tròn màu kem dài tay, quần trắng ống suông, giày trắng.
+   Tay bên trái tranh nắm tay cô gái, tay bên phải tranh đút túi quần.
+   Hệ toạ độ giống cô gái: gốc ở giữa cổ, bàn chân chạm đất ở y 740.
+   ============================================================ */
+const ANH = { len: '#F3EEDC', lenBong: '#DCD3B8', quan: '#F6F5F0', quanBong: '#D9D8D0', toc: '#8A5232', tocDam: '#5A321E', tocSang: '#B07448', kinh: '#B8B2A6' };
+function coTrai() {
+  const da = '#F6D5C0', daBong = '#E8B9A0';
+  const { len, lenBong, quan, quanBong, toc, tocDam, tocSang, kinh } = ANH;
+  let s = '';
+  // --- quần trắng ống suông + giày trắng
+  s += `<path class="n" fill="${quan}" d="M-78,318 C-82,420 -80,560 -74,712 L-14,712 C-12,600 -8,470 0,392 C8,470 12,600 14,712 L74,712 C80,560 82,420 78,318 Z"/>`;
+  s += `<path fill="${quanBong}" opacity=".8" d="M40,330 C50,430 54,560 52,708 L74,712 C80,560 82,420 78,318Z"/>`;
+  s += `<path d="M-46,420 C-48,520 -46,620 -44,708 M0,392 L0,350 M44,430 C46,520 46,620 46,708" fill="none" stroke="${quanBong}" stroke-width="2.2" stroke-linecap="round"/>`;
+  for (const k of [-1, 1]) {
+    s += `<path class="n" fill="#FBFBF8" d="M${f(k * 14)},706 C${f(k * 10)},728 ${f(k * 18)},742 ${f(k * 44)},742 C${f(k * 70)},742 ${f(k * 80)},730 ${f(k * 76)},706 Z"/>`;
+    s += `<path d="M${f(k * 16)},728 H${f(k * 78)}" stroke="#D8D6CE" stroke-width="2"/>`;
+  }
+  // --- cổ
+  s += `<path class="n" fill="${da}" d="M-18,40 C-18,62 -20,72 -24,84 L24,84 C20,72 18,62 18,40 Z"/>`;
+  s += `<path fill="${daBong}" opacity=".7" d="M-18,46 C-6,58 6,58 18,46 C16,62 -16,62 -18,46Z"/>`;
+  // --- cánh tay bên phải tranh: đút túi quần (vẽ trước thân áo để khuỷu tay ló ra ngoài)
+  s += `<path class="n" fill="${len}" d="M72,96 C98,100 110,124 114,160 C118,198 122,230 120,252 C114,290 98,322 80,352 L56,338 C70,312 82,286 86,258 C88,222 82,172 72,130 Z"/>`;
+  s += `<path fill="${lenBong}" opacity=".6" d="M106,170 C112,206 114,236 112,256 C106,290 92,318 76,344 L70,340 C86,314 98,288 102,258 C104,232 104,202 106,170Z"/>`;
+  s += `<path class="nm" d="M96,262 q10,-4 20,-12 M84,300 q8,2 16,-4"/>`;
+  // --- thân áo len cổ tròn, gấu bo
+  s += `<path class="n" fill="${len}" d="M-24,82 C-50,86 -76,92 -90,104 C-98,140 -96,220 -92,300 C-90,316 -88,326 -84,334 C-30,344 30,344 84,334 C88,326 90,316 92,300 C96,220 98,140 90,104 C76,92 50,86 24,82 C10,90 -10,90 -24,82 Z"/>`;
+  s += `<path fill="${lenBong}" opacity=".45" d="M40,110 C60,160 66,240 60,338 C70,337 78,336 84,334 C88,326 90,316 92,300 C96,220 98,140 90,104 C74,100 56,104 40,110Z"/>`;
+  s += `<path class="n nh" fill="${len}" d="M-24,82 C-10,92 10,92 24,82 C20,94 -20,94 -24,82Z"/>`;
+  s += `<path class="nm" d="M-86,318 C-30,328 30,328 86,318"/>`;
+  s += `<path d="M-22,88 C-10,96 10,96 22,88" fill="none" stroke="${lenBong}" stroke-width="2"/>`;
+  // vân len dệt dọc
+  let van = '';
+  for (let x = -76; x <= 76; x += 12) van += `M${x},${f(110 + Math.abs(x) * 0.1)} V${f(312 + (76 - Math.abs(x)) * 0.12)}`;
+  s += `<path d="${van}" stroke="${lenBong}" stroke-width="1" opacity=".55"/>`;
+  // miệng túi quần, tay đút trong túi
+  s += `<path class="nm" d="M60,344 L74,394"/>`;
+  // --- cánh tay bên trái tranh: buông chéo xuống nắm tay cô gái
+  s += `<path class="n" fill="${len}" d="M-70,96 C-96,100 -108,124 -112,160 C-118,220 -122,320 -126,404 L-96,408 C-94,330 -88,250 -84,190 C-82,164 -76,134 -70,118 Z"/>`;
+  s += `<path fill="${lenBong}" opacity=".7" d="M-84,190 C-88,250 -94,330 -96,408 L-104,407 C-102,330 -98,250 -92,196Z"/>`;
+  s += `<path class="n nh" fill="${len}" d="M-128,396 L-94,400 L-95,414 L-129,410Z"/>`; // bo tay áo
+  // bàn tay nắm lấy tay cô gái (đè lên tay cô gái)
+  s += `<path class="n" fill="${da}" d="M-126,410 C-138,418 -142,436 -136,448 C-128,460 -110,460 -100,450 C-94,440 -95,422 -96,412 Z"/>`;
+  s += `<path class="nm" d="M-132,428 q10,4 22,0 M-134,438 q10,4 22,0"/>`;
+  // --- đầu
+  s += '<g transform="translate(0,12) rotate(-3 0 40)">';
+  s += `<path class="n" fill="${da}" d="M-40,-6 C-50,-12 -52,4 -46,14 C-44,18 -41,18 -39,14Z"/>`;
+  s += `<path class="n" fill="${da}" d="M40,-6 C50,-12 52,4 46,14 C44,18 41,18 39,14Z"/>`;
+  s += `<path class="n" fill="${da}" d="M-41,-14 C-42,-50 -24,-66 0,-66 C24,-66 42,-50 41,-14 C41,12 30,34 12,44 C5,48 -5,48 -12,44 C-30,34 -41,12 -41,-14 Z"/>`;
+  // má hồng nhạt + nụ cười nhỏ, không vẽ mắt
+  s += `<ellipse cx="-22" cy="12" rx="10" ry="6" fill="#EFA49A" opacity=".35"/><ellipse cx="22" cy="12" rx="10" ry="6" fill="#EFA49A" opacity=".35"/>`;
+  s += `<path d="M-7,28 Q0,33 7,28" fill="none" stroke="#C9706A" stroke-width="2.1" stroke-linecap="round"/>`;
+  // kính gọng kim loại mảnh, hơi tròn
+  s += `<g fill="none" stroke="${kinh}" stroke-width="2.4"><rect x="-36" y="-14" width="30" height="22" rx="9"/><rect x="6" y="-14" width="30" height="22" rx="9"/><path d="M-6,-6 Q0,-10 6,-6 M-36,-8 L-42,-10 M36,-8 L42,-10"/></g>`;
+  s += `<path d="M-30,-10 l6,-2 M12,-10 l6,-2" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".8"/>`;
+  // tóc nâu: khối tóc phồng trên đỉnh, mái rối phủ trán
+  s += `<path class="n" fill="${toc}" d="M-46,-4 C-54,-40 -46,-76 -14,-86 C8,-92 34,-86 46,-66 C54,-50 52,-24 46,-4 C44,-18 40,-28 34,-34 C30,-26 24,-22 18,-20 C16,-28 12,-32 8,-34 C4,-26 -4,-22 -12,-22 C-12,-28 -14,-32 -18,-34 C-22,-26 -30,-22 -36,-22 C-40,-18 -44,-12 -46,-4 Z"/>`;
+  s += `<path d="M-30,-70 C-18,-80 2,-82 18,-76 M-36,-52 C-24,-62 -6,-66 10,-62 M20,-64 C30,-60 38,-50 42,-40 M-6,-48 C-2,-40 2,-36 8,-34" fill="none" stroke="${tocDam}" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>`;
+  s += `<path d="M-24,-74 C-14,-80 0,-82 10,-80 M24,-72 C32,-66 38,-58 40,-50" fill="none" stroke="${tocSang}" stroke-width="2.6" stroke-linecap="round" opacity=".8"/>`;
+  // vài sợi tóc trên đỉnh lay theo gió
+  s += lac(`<path d="M-6,-88 C-4,-98 4,-102 10,-100 M12,-88 C18,-96 26,-96 30,-92" fill="none" stroke="${toc}" stroke-width="2.2" stroke-linecap="round"/>`, 4, -86, 8, 0.3, 2);
+  s += '</g>';
   return s;
 }
 
@@ -1255,6 +1338,236 @@ function canhLaMozza() {
   return s;
 }
 
+/* ============================================================
+   CẢNH 03: ĐÊM GIÁNG SINH TRƯỚC NHÀ THỜ ĐỨC BÀ SÀI GÒN
+   Nhà thờ gạch đỏ hai tháp chuông mái nhọn, cửa sổ hoa hồng, tượng Đức Mẹ Hoà Bình phía trước,
+   cây thông Noel bên trái, dây đèn giăng ngang, tuyết giả rơi (kiểu xịt tuyết ngoài phố đêm Noel),
+   chậu trạng nguyên đỏ ở tiền cảnh. Phía xa là nhà cao tầng Sài Gòn lên đèn.
+   ============================================================ */
+const DB = { x: 664, nen: 968 }; // trục giữa mặt tiền nhà thờ, mép nền quảng trường
+const GACH = '#B4513C', GACH_DAM = '#8E3A2C', VIEN = '#F2E3C6', MAI = '#5C6A86';
+const MAU_DEN = ['#FFE08A', '#FF8A7A', '#9FE3B4', '#FFF6DE', '#9FCBFF'];
+
+function denNhay(x, y, r, i) {
+  // một bóng đèn nhỏ; vài bóng nhấp nháy khi tranh động (chu kỳ 2 giây để GIF lặp liền)
+  const m = MAU_DEN[i % MAU_DEN.length];
+  return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 2.4)}" fill="${m}" opacity=".22"/><circle${i % 3 === 0 ? ` class="nhap" style="--d:${f(-(i % 5) * 0.4)}s"` : ''} cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${m}"/>`;
+}
+function dayDen(x0, y0, x1, y1, vong, buoc, lech = 0) {
+  // dây đèn võng xuống giữa, bóng đặt đều theo dây
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2 + vong * 2;
+  let s = `<path d="M${x0},${y0} Q${f(cx)},${f(cy)} ${x1},${y1}" fill="none" stroke="#2A2440" stroke-width="1.3" opacity=".75"/>`;
+  const n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) / buoc));
+  for (let i = 1; i < n; i++) {
+    const t = i / n, x = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t * t * x1, y = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy + t * t * y1;
+    s += denNhay(x, y + 3, 3.2, i + lech);
+  }
+  return s;
+}
+function thapChuong(x0, x1) {
+  // một tháp chuông: thân gạch, gờ trắng, tầng chuông có cửa vòm, mái nhọn lợp tôn xám xanh, thánh giá
+  const w = x1 - x0, cx = (x0 + x1) / 2;
+  let s = `<path class="n" d="M${x0},${DB.nen} V360 H${x1} V${DB.nen}Z" fill="${GACH}"/>`;
+  // hàng gạch
+  let g = '';
+  for (let y = 380; y < DB.nen; y += 18) g += `M${x0},${y}H${x1}`;
+  s += `<path d="${g}" stroke="${GACH_DAM}" stroke-width=".8" opacity=".45"/>`;
+  // gờ trắng và trụ góc
+  for (const y of [560, 760]) s += `<path class="n nh" d="M${x0 - 6},${y} H${x1 + 6} V${y + 14} H${x0 - 6}Z" fill="${VIEN}"/>`;
+  s += `<path class="n nh" d="M${x0},${DB.nen} V360 H${x0 + 10} V${DB.nen}Z M${x1 - 10},${DB.nen} V360 H${x1}V${DB.nen}Z" fill="${GACH_DAM}"/>`;
+  // cửa sổ vòm nhọn sáng đèn ở hai tầng
+  for (const [y, h] of [[600, 120], [800, 110]]) {
+    s += `<path class="n nh" d="M${cx - 16},${y + h} V${y + 22} Q${cx - 16},${y} ${cx},${y - 6} Q${cx + 16},${y} ${cx + 16},${y + 22} V${y + h}Z" fill="#FFD98A"/>`;
+    s += `<path d="M${cx},${y} V${y + h} M${cx - 16},${y + 50} H${cx + 16}" stroke="${GACH_DAM}" stroke-width="2"/>`;
+  }
+  // tầng chuông
+  s += `<path class="n" d="M${x0 - 4},360 V290 H${x1 + 4} V360Z" fill="${VIEN}"/>`;
+  for (const ox of [-22, 22]) s += `<path class="n nh" d="M${cx + ox - 12},352 V316 Q${cx + ox - 12},300 ${cx + ox},298 Q${cx + ox + 12},300 ${cx + ox + 12},316 V352Z" fill="#3A3150"/>`;
+  // mái nhọn
+  s += `<path class="n" d="M${x0 - 8},292 L${cx},${110} L${x1 + 8},292Z" fill="${MAI}"/>`;
+  s += `<path d="M${cx},116 L${cx + w * 0.12},292" stroke="#7E8CA8" stroke-width="5" opacity=".6"/>`;
+  for (const t of [0.35, 0.6]) {
+    const y = 110 + (292 - 110) * t, d = (w / 2 + 8) * t;
+    s += `<path class="n nh" d="M${f(cx - d)},${f(y)} H${f(cx + d)}" fill="none"/>`;
+  }
+  s += `<path class="n" d="M${cx},112 V66 M${cx - 13},82 H${cx + 13}" fill="none" stroke-width="3.4"/>`;
+  // dây đèn chạy dọc hai cạnh mái
+  for (let i = 1; i < 9; i++) {
+    const t = i / 9;
+    s += denNhay(cx - (w / 2 + 8) * t, 110 + 182 * t, 2.6, i) + denNhay(cx + (w / 2 + 8) * t, 110 + 182 * t, 2.6, i + 2);
+  }
+  return s;
+}
+function nhaThoDucBa() {
+  const X = DB.x;
+  let s = '';
+  // hai cánh thân nhà thấp hai bên
+  s += `<path class="n" d="M418,${DB.nen} V700 H520 V${DB.nen}Z M808,${DB.nen} V700 H${W + 20} V${DB.nen}Z" fill="${GACH}"/>`;
+  s += `<path class="n nh" d="M412,700 H524 V686 H412Z M804,700 H${W + 20} V686 H804Z" fill="${VIEN}"/>`;
+  for (const x of [446, 486, 838, 878]) s += `<path class="n nh" d="M${x - 10},${DB.nen - 40} V780 Q${x},762 ${x + 10},780 V${DB.nen - 40}Z" fill="#FFD98A"/>`;
+  // mặt tiền giữa: đầu hồi, cửa sổ hoa hồng
+  s += `<path class="n" d="M${X - 56},${DB.nen} V560 L${X},500 L${X + 56},560 V${DB.nen}Z" fill="${GACH}"/>`;
+  let g = '';
+  for (let y = 580; y < DB.nen; y += 18) g += `M${X - 56},${y}H${X + 56}`;
+  s += `<path d="${g}" stroke="${GACH_DAM}" stroke-width=".8" opacity=".45"/>`;
+  s += `<path class="n nh" d="M${X - 64},560 L${X},494 L${X + 64},560 L${X + 56},566 L${X},508 L${X - 56},566Z" fill="${VIEN}"/>`;
+  s += `<circle class="n" cx="${X}" cy="640" r="40" fill="${VIEN}"/><circle class="n nh" cx="${X}" cy="640" r="31" fill="#FFCF7A"/>`;
+  let hoa = '';
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; hoa += `M${X},640 L${f(X + 31 * Math.cos(a))},${f(640 + 31 * Math.sin(a))}`; }
+  s += `<path d="${hoa}" stroke="${GACH_DAM}" stroke-width="2"/><circle cx="${X}" cy="640" r="9" fill="#FF9A6A" stroke="${GACH_DAM}" stroke-width="2"/>`;
+  s += `<path class="n nh" d="M${X - 62},760 H${X + 62} V774 H${X - 62}Z" fill="${VIEN}"/>`;
+  // ba cửa vòm lớn sáng đèn
+  for (const [x, w, h] of [[X, 34, 150], [X - 104, 26, 120], [X + 104, 26, 120]]) {
+    s += `<path class="n" d="M${x - w},${DB.nen} V${DB.nen - h + w} Q${x - w},${DB.nen - h} ${x},${DB.nen - h - 8} Q${x + w},${DB.nen - h} ${x + w},${DB.nen - h + w} V${DB.nen}Z" fill="#FFC86A"/>`;
+    s += `<path d="M${x},${DB.nen - h} V${DB.nen}" stroke="${GACH_DAM}" stroke-width="2.4"/>`;
+  }
+  s += thapChuong(X - 166, X - 56) + thapChuong(X + 56, X + 166);
+  // đèn hắt từ dưới lên mặt tiền
+  s += `<ellipse cx="${X}" cy="${DB.nen}" rx="300" ry="160" fill="#FFB65C" opacity=".22" filter="url(#mo)"/>`;
+  // dây đèn võng giữa hai tháp
+  s += dayDen(X - 56, 560, X + 56, 560, 26, 14, 1);
+  return s;
+}
+function tuongDucMe(x, y) {
+  // tượng Đức Mẹ Hoà Bình màu trắng đứng trên bệ đá giữa vườn hoa trước nhà thờ
+  let s = `<path class="n" d="M${x - 30},${y} V${y - 70} H${x + 30} V${y}Z" fill="#D8D0C2"/>`;
+  s += `<path class="n nh" d="M${x - 38},${y - 70} H${x + 38} V${y - 82} H${x - 38}Z" fill="#E9E2D4"/>`;
+  s += `<path class="n" d="M${x - 16},${y - 82} C${x - 20},${y - 120} ${x - 14},${y - 150} ${x - 8},${y - 168} C${x - 12},${y - 178} ${x - 10},${y - 194} ${x},${y - 196} C${x + 10},${y - 194} ${x + 12},${y - 178} ${x + 8},${y - 168} C${x + 14},${y - 150} ${x + 20},${y - 120} ${x + 16},${y - 82}Z" fill="#FAF6EE"/>`;
+  s += `<path d="M${x - 9},${y - 130} q9,8 18,0" fill="none" stroke="#B9B0A2" stroke-width="1.4"/>`;
+  s += `<circle cx="${x}" cy="${y - 186}" r="18" fill="none" stroke="#FFE7A0" stroke-width="2.4" opacity=".8"/>`;
+  return s;
+}
+function cayThongNoel(x, y, h) {
+  // cây thông Noel nhiều tầng, treo quả châu, đèn nhấp nháy, sao vàng trên ngọn
+  let s = `<path class="n" d="M${x - 10},${y} V${y - 30} H${x + 10} V${y}Z" fill="#7A4A30"/>`;
+  s += `<path class="n" d="M${x - 40},${y + 8} H${x + 40} L${x + 32},${y - 22} H${x - 32}Z" fill="#C8402F"/>`;
+  const tang = 5;
+  let den = '', chau = '';
+  for (let i = 0; i < tang; i++) {
+    const k = i / (tang - 1), yt = y - h + k * h * 0.74, w = h * (0.1 + k * 0.24), cao = h * 0.26;
+    // đỉnh tầng, rồi mép dưới răng cưa đi từ phải sang trái
+    const n = 6 + i * 2;
+    let d = `M${x},${f(yt)}`;
+    for (let j = n; j >= 0; j--) d += ` L${f(x - w + (2 * w) * j / n)},${f(yt + cao + (j % 2 ? -8 : 4))}`;
+    s += `<path class="n" d="${d}Z" fill="${i % 2 ? '#2F6B4A' : '#2A5E42'}"/>`;
+    s += `<path d="M${f(x - w * 0.15)},${f(yt + cao * 0.4)} Q${x},${f(yt + cao * 0.6)} ${f(x + w * 0.7)},${f(yt + cao * 0.85)}" fill="none" stroke="#3F8A5E" stroke-width="3" opacity=".6"/>`;
+    for (let j = 0; j < 3 + i; j++) {
+      const t = (j + 0.5) / (3 + i), xx = x - w * 0.85 + 1.7 * w * t, yy = yt + cao * (0.55 + 0.3 * Math.sin(t * Math.PI));
+      if (j % 2) den += denNhay(xx, yy, 3, i * 3 + j);
+      else chau += `<circle class="n nh" cx="${f(xx)}" cy="${f(yy + 4)}" r="${f(5 + i * 0.6)}" fill="${pick(['#D9483A', '#F2C14E', '#E8E2F4', '#4A78C2'])}"/>`;
+    }
+  }
+  s += chau + den;
+  // sao trên ngọn
+  let d = '';
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 9 : 22; d += (i ? 'L' : 'M') + f(x + r * Math.cos(a)) + ',' + f(y - h - 8 + r * Math.sin(a)); }
+  s += `<circle cx="${x}" cy="${y - h - 8}" r="40" fill="#FFE58A" opacity=".25" filter="url(#mem)"/><path class="n nh" d="${d}Z" fill="#FFD54A"/>`;
+  return s;
+}
+function tuyetGia() {
+  // bông tuyết giả rơi chéo nhẹ, mỗi bông một nhịp lệch; vòng 4 giây để GIF lặp liền
+  let s = '';
+  for (let i = 0; i < 70; i++) {
+    const x = R2(40, 860), y = R2(40, 1000), r = R2(1.6, 4.2);
+    s += `<g transform="translate(${f(x)},${f(y)})"><circle class="roi" style="--d:${f(-R2(0, 4))}s;--dx:${f(R2(-20, 30))}px;--dy:${f(R2(160, 260))}px" r="${f(r)}" fill="#FFFFFF" opacity=".85"/></g>`;
+  }
+  return s;
+}
+function trangNguyen(x, y, k) {
+  // chậu hoa trạng nguyên: lá đỏ xếp hình sao, lá xanh bên dưới
+  let s = `<path class="n" d="M${x - 46 * k},${y} L${x - 36 * k},${y + 70 * k} H${x + 36 * k} L${x + 46 * k},${y}Z" fill="#B88A5A"/>`;
+  s += `<path class="n nh" d="M${x - 50 * k},${y - 8 * k} H${x + 50 * k} V${y + 6 * k} H${x - 50 * k}Z" fill="#9C6F45"/>`;
+  let la = '';
+  for (const [dx, dy, mau, n, r] of [[-26, -26, '#3E7A4A', 6, 34], [24, -30, '#3E7A4A', 6, 32], [-18, -54, '#C9302C', 7, 30], [20, -60, '#D8392F', 7, 32], [0, -40, '#E04A3A', 7, 28]]) {
+    const cx = x + dx * k, cy = y + dy * k;
+    for (let i = 0; i < n; i++) {
+      const a = i * 2 * Math.PI / n + R(-0.15, 0.15), L = r * k * R(0.85, 1.1);
+      const ex = cx + L * Math.cos(a), ey = cy + L * Math.sin(a), nx = -Math.sin(a) * L * 0.28, ny = Math.cos(a) * L * 0.28;
+      la += `<path class="n nh" d="M${f(cx)},${f(cy)} Q${f((cx + ex) / 2 + nx)},${f((cy + ey) / 2 + ny)} ${f(ex)},${f(ey)} Q${f((cx + ex) / 2 - nx)},${f((cy + ey) / 2 - ny)} ${f(cx)},${f(cy)}Z" fill="${mau}"/>`;
+    }
+    if (mau !== '#3E7A4A') la += `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(4 * k)}" fill="#F2C14E"/>`;
+  }
+  return s + lac(la, x, y, 2.4, x / W * 1.5);
+}
+function canhDucBa() {
+  let s = `<defs>
+    <linearGradient id="gs-troi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141A46"/><stop offset=".45" stop-color="#2A2E68"/><stop offset=".75" stop-color="#4A4682"/><stop offset="1" stop-color="#7A5E8E"/></linearGradient>
+    <linearGradient id="gs-san" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6E6476"/><stop offset="1" stop-color="#4C4458"/></linearGradient>
+    <linearGradient id="gs-chieu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101436" stop-opacity=".2"/><stop offset=".55" stop-color="#101436" stop-opacity="0"/><stop offset="1" stop-color="#101436" stop-opacity=".22"/></linearGradient>
+  </defs>
+  <style>
+    .dong .nhap{animation:nhap 2s ease-in-out var(--d,0s) infinite}
+    .dong .roi{animation:roi 4s linear var(--d,0s) infinite}
+    @keyframes nhap{0%,100%{opacity:1}50%{opacity:.25}}
+    @keyframes roi{0%{opacity:0;transform:translate(0,0)}15%{opacity:.9}85%{opacity:.9}100%{opacity:0;transform:translate(var(--dx,0px),var(--dy,200px))}}
+    @media (prefers-reduced-motion: reduce){ .dong .nhap,.dong .roi{animation:none} }
+  </style>`;
+
+  // trời đêm: xanh thẫm phía trên, tím hồng sát chân trời vì ánh đèn thành phố hắt lên
+  s += `<rect x="-12" y="-12" width="${W + 24}" height="${DB.nen}" fill="url(#gs-troi)"/>`;
+  let sao = '';
+  for (let i = 0; i < 70; i++) sao += `<circle cx="${f(R(20, 880))}" cy="${f(R(20, 520))}" r="${f(R(0.8, 2))}"${i % 6 === 0 ? ` class="nhap" style="--d:${f(-R2(0, 2))}s"` : ''}/>`;
+  s += `<g fill="#FFF6DE" opacity=".85">${sao}</g>`;
+  // trăng non
+  s += `<circle cx="160" cy="170" r="70" fill="#FFF3C4" opacity=".12" filter="url(#mem)"/><path d="M190,128 A44,44 0 1,0 190,212 A34,34 0 1,1 190,128Z" fill="#FFF0C0"/>`;
+  s += may(260, 420, 340, 0.18, '#B9A6D8') + may(720, 300, 300, 0.14, '#B9A6D8');
+
+  // nhà cao tầng Sài Gòn phía xa, lên đèn; Bitexco bên trái, Landmark 81 bên phải
+  let nha = '', cua = '';
+  for (let x = -10; x < W + 10;) {
+    const w = R(40, 80), h = R(140, 300), y = 860 - h;
+    nha += `M${f(x)},${DB.nen} V${f(y)} H${f(x + w)} V${DB.nen}Z`;
+    for (let yy = y + 14; yy < 850; yy += 22) for (let xx = x + 8; xx < x + w - 8; xx += 14) if (rnd() < 0.32) cua += `<rect x="${f(xx)}" y="${f(yy)}" width="5" height="7"/>`;
+    x += w + R(4, 18);
+  }
+  nha += 'M206,968 L216,470 Q226,420 244,404 L254,404 Q268,420 276,470 L286,968Z M196,530 L254,508 L258,518 L200,540Z';
+  nha += 'M18,968 V420 H30 V360 H42 V300 H54 V240 L60,196 L66,240 V300 H78 V360 H90 V420 H102 V968Z';
+  s += `<path d="${nha}" fill="#3B3866" opacity=".95"/><g fill="#FFE2A0" opacity=".7">${cua}</g>`;
+  s += `<circle cx="60" cy="192" r="4" fill="#FF6A5A" class="nhap"/>`;
+
+  // hàng cây dầu hai bên quảng trường
+  for (const [x, y, r] of [[330, 760, 90], [400, 820, 70], [890, 700, 80]]) {
+    s += `<path d="${blob(x, y, r, r * 0.9, 12, 0.18)}" fill="#26384A"/>`;
+  }
+
+  s += nhaThoDucBa();
+
+  // nền quảng trường lát đá, có tuyết giả vương trên mặt đất
+  s += `<rect x="-12" y="${DB.nen}" width="${W + 24}" height="${H - DB.nen + 12}" fill="url(#gs-san)"/>`;
+  let da = '';
+  for (let y = DB.nen + 18; y < H; y += 26 + (y - DB.nen) * 0.08) da += `M-12,${f(y)} H${W + 12}`;
+  for (let i = -8; i <= 8; i++) da += `M${DB.x + i * 30},${DB.nen} L${f(DB.x + i * 120)},${H + 10}`;
+  s += `<path d="${da}" stroke="#3C3448" stroke-width="1.2" opacity=".5" fill="none"/>`;
+  let vun = '';
+  for (let i = 0; i < 260; i++) vun += `<circle cx="${f(R(0, W))}" cy="${f(R(DB.nen + 6, H))}" r="${f(R(0.8, 2.6))}"/>`;
+  s += `<g fill="#FFFFFF" opacity=".55">${vun}</g>`;
+  s += `<ellipse cx="${DB.x}" cy="${DB.nen + 40}" rx="420" ry="90" fill="#FFB65C" opacity=".2" filter="url(#mo)"/>`;
+
+  // vườn nhỏ quanh tượng Đức Mẹ
+  s += `<path d="${blob(DB.x, DB.nen + 6, 120, 26, 12, 0.1)}" fill="#2E5240"/>`;
+  s += tuongDucMe(DB.x, DB.nen + 4);
+
+  // quầng sáng ấm phía sau lưng cô gái cho người không bị tách khỏi cảnh đêm
+  s += `<ellipse cx="${GAI.x}" cy="${GAI.y + 360}" rx="200" ry="420" fill="#FFC88A" opacity=".16" filter="url(#mo)"/>`;
+  // cây thông Noel bên trái, nằm sau cô gái
+  s += cayThongNoel(118, 1010, 470);
+
+  // dây đèn giăng ngang tranh, vắt từ cây thông sang cây dầu bên phải
+  s += dayDen(-12, 420, 300, 470, 40, 22, 0) + dayDen(560, 450, W + 12, 400, 36, 22, 3);
+
+  // bóng cô gái đổ nhẹ xuống nền (đèn hắt từ phía nhà thờ)
+  s += `<ellipse cx="${GAI.x + 120}" cy="${f(GAI.y + 736 * GAI.s)}" rx="300" ry="14" fill="#201A30" opacity=".4" filter="url(#mo)"/>`;
+  // hai người nắm tay nhau: cô gái bên trái, anh bên phải, cùng cỡ và cùng mặt đất
+  s += `<g id="co-gai" transform="translate(${GAI.x},${GAI.y}) scale(${GAI.s})">${coGai('nam-tay')}</g>`;
+  s += `<g id="anh" transform="translate(${f(GAI.x + 252 * GAI.s)},${GAI.y}) scale(${GAI.s})">${coTrai()}</g>`;
+
+  // tiền cảnh: hai chậu trạng nguyên ở góc dưới
+  s += trangNguyen(70, 1196, 1.1) + trangNguyen(838, 1210, 1.2);
+
+  s += tuyetGia();
+  return s;
+}
+
 function mepTranh() {
   // mép tranh loang lổ như màu nước dừng trên giấy
   const pts = [], m = 30;
@@ -1338,7 +1651,7 @@ function lopLapLanh() {
    Mỗi cảnh: hàm vẽ, vị trí cô gái, lớp phủ màu cuối cùng và phần chữ đi kèm trang. */
 const CANH = {
   ho: {
-    tep: 'phac-thao', tieuDe: 'Phác thảo Đà Lạt', ve: canh, gaiX: 425,
+    thu: 'sinh-nhat', tep: 'phac-thao', tieuDe: 'Phác thảo Đà Lạt', ve: canh, gaiX: 425,
     phu: `<rect x="0" y="0" width="${W}" height="${H}" fill="url(#chieu)"/><rect x="0" y="0" width="${W}" height="${H}" fill="#FF8A2B" opacity=".07"/>`,
     moTa: "Phác thảo: cô gái búi tóc, không vẽ mắt, mặc đầm vàng bơ cổ tim thân ren, một vai bèo nhún, vai kia dây mảnh thắt nơ xanh, một tay ôm đoá hoa xanh trắng, tay kia ôm bé thỏ bông màu kem đeo yếm, hai tai thêu chữ Tặng Vê và Minh Thư, đứng trên đồng cỏ Đà Lạt lúc hoàng hôn, trời cam rực sau dãy núi tím, đồi thông in bóng, mặt hồ loang nắng vàng và đỉnh LangBiang phía xa",
     nhan: 'Phác thảo số 01 · thiệp sinh nhật', ten: 'Cô gái ôm hoa và bé thỏ giữa Đà Lạt',
@@ -1346,12 +1659,20 @@ const CANH = {
     ghiChu: "Trong tranh: hoàng hôn cam rực sau dãy núi, đỉnh LangBiang hai ngọn và đồi thông in bóng tím, nhà thờ nhỏ đã lên đèn bên mặt hồ loang nắng, bụi dã quỳ tháng mười một và cẩm tú cầu dưới chân. Đoá hoa vẽ theo bó thật: lily xanh, hồng kem, hồng môn xanh, hoa sao nhỏ, nụ tulip trắng, giấy ren trắng và ruy băng xanh. Tay còn lại ôm bé thỏ bông Franilla lông xù màu kem, cổ đeo yếm, hai tai thêu chữ nâu vàng.",
   },
   'la-mozza': {
-    tep: 'phac-thao-la-mozza', tieuDe: 'Phác thảo La Mozza', ve: canhLaMozza, gaiX: 306,
+    thu: 'sinh-nhat', tep: 'phac-thao-la-mozza', tieuDe: 'Phác thảo La Mozza', ve: canhLaMozza, gaiX: 306,
     phu: `<rect x="0" y="0" width="${W}" height="${H}" fill="url(#lm-chieu)"/><rect x="0" y="0" width="${W}" height="${H}" fill="#FF9A4D" opacity=".06"/>`,
     moTa: 'Phác thảo: cô gái búi tóc, không vẽ mắt, mặc đầm vàng bơ cổ tim thân ren, một vai bèo nhún, vai kia dây mảnh thắt nơ xanh, một tay ôm đoá hoa xanh trắng, tay kia ôm bé thỏ bông màu kem, đứng trong sân vườn rải sỏi của quán La Mozza lúc hoàng hôn. Trên đầu là tán dù vải kem khung gỗ, bên phải là bàn bát giác mặt đá trắng chân sắt uốn bày pizza và mì Ý cùng ghế sắt đen nệm kem, sau lưng là hàng cây rậm xen hoa tím, xa hơn là khu biệt thự trắng của Đà Lạt trên đồi thông',
     nhan: 'Phác thảo số 02 · thiệp sinh nhật', ten: 'Hoàng hôn ở La Mozza',
     chuThich: 'La Mozza, Đà Lạt, lúc hoàng hôn',
     ghiChu: 'Trong tranh: sân vườn rải sỏi của La Mozza, hai tán dù vải kem khung gỗ, bàn bát giác mặt đá trắng chân sắt uốn bày pizza, mì Ý và bánh mì, ghế sắt đen lưng mắt cáo nệm kem viền đen, bờ đá hộc, hàng cây rậm xen hoa tím, cây tùng, lá to ở góc dưới, và khu biệt thự trắng của Đà Lạt trên đồi thông phía xa. Bố cục vẽ theo ảnh chụp thật của quán, ánh sáng đổi sang hoàng hôn.',
+  },
+  'duc-ba': {
+    thu: 'giang-sinh', tep: 'phac-thao-duc-ba', tieuDe: 'Phác thảo Nhà thờ Đức Bà', ve: canhDucBa, gaiX: 250, lapLanh: false,
+    phu: `<rect x="0" y="0" width="${W}" height="${H}" fill="url(#gs-chieu)"/><rect x="0" y="0" width="${W}" height="${H}" fill="#3A3A8A" opacity=".06"/>`,
+    moTa: 'Phác thảo: cô gái búi tóc, không vẽ mắt, mặc đầm vàng bơ cổ tim thân ren, vai thắt nơ xanh, một tay ôm đoá hoa xanh trắng, tay kia ôm bé thỏ bông màu kem, đứng trên quảng trường trước Nhà thờ Đức Bà Sài Gòn trong đêm Giáng sinh. Nhà thờ gạch đỏ hai tháp chuông mái nhọn có thánh giá, cửa sổ hoa hồng và ba cửa vòm sáng đèn, phía trước là tượng Đức Mẹ màu trắng. Bên trái là cây thông Noel treo quả châu và sao vàng trên ngọn, dây đèn nhiều màu giăng ngang, tuyết giả rơi, hai chậu trạng nguyên đỏ ở góc dưới, phía xa là nhà cao tầng Sài Gòn lên đèn dưới trời sao và trăng non',
+    nhan: 'Phác thảo số 03 · thiệp giáng sinh', ten: 'Đêm Giáng sinh ở Nhà thờ Đức Bà',
+    chuThich: 'Nhà thờ Đức Bà, Sài Gòn, đêm Giáng sinh',
+    ghiChu: 'Trong tranh: Nhà thờ Đức Bà gạch đỏ với hai tháp chuông mái nhọn lợp tôn, cửa sổ hoa hồng và ba cửa vòm sáng đèn, dây đèn chạy dọc mái tháp; tượng Đức Mẹ Hoà Bình trắng giữa vườn nhỏ phía trước; cây thông Noel treo quả châu; dây đèn nhiều màu giăng ngang quảng trường; tuyết giả rơi như đêm Noel ngoài phố; hai chậu trạng nguyên; xa xa là Bitexco, Landmark 81 và nhà cao tầng lên đèn.',
   },
 };
 
@@ -1370,7 +1691,7 @@ function svg(ten) {
   <rect x="0" y="0" width="${W}" height="${H}" filter="url(#loang)" opacity=".12"/>
   <rect x="0" y="0" width="${W}" height="${H}" filter="url(#hat)"/>
   </g></g>
-  ${lopLapLanh()}
+  ${c.lapLanh === false ? '' : lopLapLanh()}
 </svg>`;
 }
 
@@ -1482,8 +1803,8 @@ for (const [ten, c] of Object.entries(CANH)) {
 </body>
 </html>
 `;
-  fs.writeFileSync(path.join(root, c.tep + '.html'), full);
-  console.log(`Đã vẽ xong: ${c.tep}.html (${Math.round(full.length / 1024)} KB)`);
+  fs.writeFileSync(path.join(root, c.thu, c.tep + '.html'), full);
+  console.log(`Đã vẽ xong: ${c.thu}/${c.tep}.html (${Math.round(full.length / 1024)} KB)`);
 }
 
 /* ---------- bản xem thử trên Artifact: gom các cảnh vào một trang ----------
@@ -1492,7 +1813,7 @@ for (const [ten, c] of Object.entries(CANH)) {
 const out2 = process.argv[2];
 if (out2) {
   const gif = (ten, alt) => {
-    const p = path.join(root, CANH[ten].tep + '.gif');
+    const p = path.join(root, CANH[ten].thu, CANH[ten].tep + '.gif');
     return fs.existsSync(p)
       ? `<figure class="to-giay">
     <img src="data:image/gif;base64,${fs.readFileSync(p).toString('base64')}" width="540" height="768" alt="${alt}">

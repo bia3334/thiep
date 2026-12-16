@@ -3,7 +3,7 @@
 /* ============================================================
    TẢI PHÔNG CHỮ THÊU (Google Fonts) VÀ NHÚNG THÀNH base64
    Chạy:  node tools/lay-font.js            → ghi tools/font-theu.css
-          node tools/lay-font.js "Charm:wght@700" duong/dan/ra.css
+          node tools/lay-font.js "Charm:wght@400;700" duong/dan/ra.css
    Chỉ giữ hai bộ ký tự latin + vietnamese để gõ được tên tiếng Việt có dấu.
    Cần có lệnh curl (Windows 10 trở lên có sẵn).
    ============================================================ */
@@ -11,7 +11,7 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const family = process.argv[2] || 'Charm:wght@700';
+const family = process.argv[2] || 'Charm:wght@400;700'; // 400 cho thân thư viết tay, 700 cho tiêu đề và lời cuối
 const out = process.argv[3] || path.join(__dirname, 'font-theu.css');
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
 const curl = (url, binary) => execFileSync('curl', ['-sS', '-L', '-m', '40', '-A', UA, url], binary ? { maxBuffer: 1 << 26 } : { encoding: 'utf8', maxBuffer: 1 << 26 });

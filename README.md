@@ -1,58 +1,65 @@
-# Thiệp sinh nhật Đà Lạt
+# Thiệp gửi Thư
+
+Repo giữ mọi tấm thiệp, hiện tại và sau này. Mỗi thiệp nằm trong một thư mục riêng, trang gốc `index.html` là danh sách các thiệp.
 
 Tiến độ, các quyết định đã chốt và việc còn mở: xem `WORKLOG.md`.
 
-Thiệp sinh nhật vẽ tay bằng SVG: cô gái mặc đầm vàng bơ cổ tim (một vai bèo nhún, vai kia dây mảnh thắt nơ xanh), một tay ôm đoá hoa xanh trắng, tay kia ôm bé thỏ bông Franilla, đứng giữa đồi thông Đà Lạt lúc hoàng hôn.
+## Các thiệp
 
-## Hiện có
+| Thư mục | Thiệp | Nội dung |
+|---|---|---|
+| `sinh-nhat/` | Sinh nhật ở Đà Lạt | Lời, mật mã, màu trời ở `tools/thiep/sinh-nhat.js`. Kéo từ rạng đông sang hoàng hôn, màn cuối có pháo hoa và tranh cảnh La Mozza |
+| `giang-sinh/` | Giáng sinh ở Sài Gòn | Lời, mật mã, màu trời ở `tools/thiep/giang-sinh.js`. Kéo từ hoàng hôn sang đêm Noel trên nền Nhà thờ Đức Bà, mỗi đoạn thư có hiệu ứng riêng, màn cuối là tranh hai người nắm tay nhau có tuyết rơi |
 
-Hai khung cảnh, cùng một cô gái:
+Mỗi thư mục có:
 
-- `phac-thao.html` + `phac-thao.gif`: cảnh 01, hoàng hôn bên hồ giữa đồi thông.
-- `phac-thao-la-mozza.html` + `phac-thao-la-mozza.gif`: cảnh 02, sân vườn quán La Mozza lúc hoàng hôn. Bố cục vẽ theo ảnh chụp thật của quán: tán dù vải kem khung gỗ, nền sỏi, bàn bát giác mặt đá trắng chân sắt uốn, ghế sắt đen lưng mắt cáo nệm kem, hàng cây rậm xen hoa tím, cây tùng, nhìn ra khu biệt thự trắng trên đồi thông.
+- `index.html`: thiệp kéo, một file duy nhất, mở offline được (GIF, nhạc, phông đã nhúng sẵn).
+- `phac-thao-*.html` + `.gif`: các tờ tranh vẽ bằng SVG, bản GIF có chuyển động, rộng 540x768, lặp mỗi 4 giây.
+- `nhac/`: nhạc hộp nhạc tự soạn của thiệp đó.
 
-Mỗi file HTML là một file duy nhất, mở offline được bằng cách bấm đúp. GIF rộng 540x768, lặp mỗi 4 giây.
+`thiep.html` ở gốc là đường dẫn cũ của thiệp sinh nhật, giờ tự chuyển sang `sinh-nhat/`.
 
-Thiệp kéo, dựng từ hai cảnh trên:
+## Công cụ
 
-- `thiep.html`: màn nhập mật mã, rồi một câu chuyện kéo dọc. Mỗi lần kéo xuống một khoảnh khắc chạy lên, trời đổi từ rạng đông sang hoàng hôn trên nền đồi thông, LangBiang và nhà thờ. Mỗi màn là một đoạn của lá thư, từng câu hiện ra lần lượt trên một tờ thư mờ. Thư có hai bản: bản ngắn chỉ gồm những câu quan trọng (hiện mặc định) và bản dài. Màn cuối là trời chạng vạng có pháo hoa, tờ tranh có gió của cảnh 02 kèm lời chúc, và hai nút để đọc bản kia hoặc xem lại từ đầu. Lá thư nằm ở mảng `THU` đầu `tools/dung-thiep.js`.
+- `tools/ve-phac-thao.js`: vẽ mọi tờ tranh. Danh sách ở hằng `CANH`, mỗi cảnh khai thư mục (`thu`), tên file (`tep`), hàm vẽ, vị trí cô gái.
+- `tools/dung-thiep.js <tên thiệp>`: dựng `<tên thiệp>/index.html` từ `tools/thiep/<tên thiệp>.js`.
+- `tools/thiep/*.js`: nội dung từng thiệp: lá thư, mật mã, câu màn khoá, bảng màu trời, nền (`da-lat` hoặc `sai-gon`), đường đi mặt trời, hiệu ứng, nhạc.
+- `tools/lam-gif.js`: chụp từng khung của tranh rồi ghép GIF.
+- `tools/lam-nhac.py [tên thiệp]`: soạn và thu nhạc hộp nhạc (cần numpy, ffmpeg).
+- `tools/chup.js`: chụp tranh và cắt cận để tự soi (ảnh ra `kiem-tra/`, không đưa vào git).
+- `tools/font-theu.css`, `tools/lay-font.js`: phông Charm đậm nhúng base64 và script tải lại.
 
-Công cụ:
-
-- `tools/ve-phac-thao.js`: vẽ ra cả hai file HTML. Toàn bộ hình là SVG sinh từ code, không dùng ảnh.
-- `tools/lam-gif.js`: chụp từng khung của tranh rồi ghép thành GIF.
-- `tools/dung-thiep.js`: dựng `thiep.html`. Lời, mật mã và bảng màu trời nằm ở khối "NỘI DUNG" và `MAU` đầu file. GIF cảnh 02 và phông Charm được nhúng thẳng vào trang.
-- `tools/lam-nhac.py`: soạn và thu nhạc hộp nhạc cho thiệp, ra `nhac/thu.mp3` (lúc đọc thư) và `nhac/sinh-nhat.mp3` (Happy Birthday lúc pháo hoa). Cần numpy và ffmpeg.
-- `tools/chup.js`: chụp cả tranh và cắt cận từng vùng để tự kiểm tra bằng mắt (ảnh ra thư mục `kiem-tra/`, không đưa vào git).
-- `tools/font-theu.css`: phông Charm đậm (latin + vietnamese) nhúng base64, dùng cho chữ thêu trên tai thỏ và biển tên quán.
-- `tools/lay-font.js`: tải lại phông trên từ Google Fonts khi muốn đổi phông.
-
-## Vẽ lại
+## Dựng lại
 
 ```
-node tools/ve-phac-thao.js                          # vẽ lại cả hai file HTML
-node tools/lam-gif.js                               # làm lại phac-thao.gif (cần playwright và ffmpeg)
-node tools/lam-gif.js 540 40 phac-thao-la-mozza     # làm lại GIF cảnh La Mozza
-node tools/lam-gif.js 720 48                        # GIF to hơn: rộng 720px, 48 khung
-node tools/dung-thiep.js                            # dựng lại thiep.html sau khi sửa lời hoặc làm lại GIF cảnh 02
+node tools/ve-phac-thao.js                                  # vẽ lại mọi tờ tranh
+node tools/lam-gif.js 540 40 sinh-nhat/phac-thao-la-mozza   # GIF một cảnh (đường dẫn tính từ gốc, không kèm đuôi)
+node tools/lam-gif.js 540 40 giang-sinh/phac-thao-duc-ba
+python tools/lam-nhac.py giang-sinh                         # nhạc của một thiệp
+node tools/dung-thiep.js sinh-nhat                          # dựng lại thiệp, sau khi sửa lời, GIF hoặc nhạc
+node tools/dung-thiep.js giang-sinh
 ```
 
-Danh sách cảnh nằm ở hằng `CANH` (hàm vẽ, vị trí cô gái, chữ đi kèm). Thêm cảnh mới thì viết một hàm vẽ rồi khai thêm một mục ở đó.
+`lam-gif.js` và `chup.js` cần playwright. Không cài được bản đủ thì dùng `playwright-core` và trình duyệt có sẵn trên máy: đặt biến `PW_KENH=msedge` (hoặc `chrome`).
 
-Vị trí và cỡ cô gái nằm ở hằng `GAI` đầu file. Mỗi phần tranh là một hàm riêng: `coGai()`, `boHoa()`, `vayVang()` + `beoVai()` (đầm vàng, màu ở hằng `DAM`), `thoSau()` + `thoTruoc()` (bé thỏ, vẽ hai lớp vì cánh tay nằm xen giữa), `canh()` (cảnh 01), `canhLaMozza()` (cảnh 02).
+## Thêm thiệp mới
 
-Chữ thêu trên hai tai thỏ và màu chỉ nằm ở hằng `THO` (`chuTrai`, `chuPhai`, `chiTheu`).
+1. Chép một file trong `tools/thiep/` thành `tools/thiep/<tên mới>.js`, sửa lời, mật mã, màu trời.
+2. Vẽ tờ tranh màn cuối: viết hàm vẽ trong `tools/ve-phac-thao.js`, khai thêm một mục trong `CANH` với `thu: '<tên mới>'`, chạy `ve-phac-thao.js` rồi `lam-gif.js`.
+3. `node tools/dung-thiep.js <tên mới>`, rồi thêm một dòng vào danh sách ở `index.html`.
 
-## Chuyển động
+## Lá thư và hiệu ứng theo đoạn
 
-Người đứng yên, chỉ có gió thổi từ trái sang: tóc mai, mái và tóc con bay; từng bông hoa trong bó lay riêng; tai và chân thỏ, ruy băng, gấu váy phất; cành thông, cẩm tú cầu, dã quỳ, cỏ rạp theo từng đợt; mây trôi, vệt nắng trên hồ nhấp nháy, vài cánh hoa bay ngang.
+Mảng `THU`: mỗi phần tử là một màn. Đoạn đầu nằm ở màn mở đầu, đoạn cuối gắn vào tờ tranh, các đoạn giữa mỗi đoạn một màn kéo. Một phần tử có thể là chuỗi, `{ doan, tho }` (kèm khổ thơ) hoặc `{ doan, hu }`. Có `hu` thì khi màn đó nằm giữa màn hình, trời chạy hiệu ứng: `gio`, `den`, `sao-bang`, `chuong`, `tim`, `tuyet` (đặt `HIEU_UNG = 'theo-doan'` trong file thiệp). `LOI_DAN` + `LOI_CUOI` phải ghép lại đúng đoạn cuối, script báo lỗi nếu lệch. `THU_NGAN = null` thì thiệp chỉ có một bản thư.
 
-Phần nào muốn động thì bọc bằng `lac(hình, ox, oy, biênĐộ, lệchPha)`: nó ngả quanh điểm `(ox, oy)` theo nhịp gió (thổi mạnh rồi lơi dần). Vật mọc từ dưới lên dùng biên độ dương, vật rủ từ trên xuống (tai thỏ, ruy băng, tóc) dùng biên độ âm thì cùng tạt về bên phải. Lệch pha tăng dần theo toạ độ x để sóng gió chạy từ trái sang.
+## Nhân vật và chuyển động trong tranh
 
-Chuyển động chỉ chạy khi thẻ `<svg>` có lớp `dong`, nên trang HTML mặc định đứng yên; `tools/lam-gif.js` tự bật lớp này khi chụp. Chu kỳ chỉ dùng 4 giây hoặc 2 giây để GIF lặp liền mạch.
+- Cô gái: `coGai('om')` ôm hoa và bé thỏ, `coGai('nam-tay')` hai tay buông, tay bên phải tranh nắm tay anh. Đầm ở `vayVang()` + `beoVai()`, màu ở `DAM`. Bé thỏ ở `thoSau()` + `thoTruoc()`, chữ thêu ở `THO`.
+- Anh: `coTrai()`, màu ở `ANH`. Cùng hệ toạ độ và cỡ với cô gái.
+- Phần nào động thì bọc bằng `lac(hình, ox, oy, biênĐộ, lệchPha)`. Chuyển động chỉ chạy khi `<svg>` có lớp `dong` (`lam-gif.js` tự bật). Chu kỳ chỉ 4 giây hoặc 2 giây để GIF lặp liền.
 
 ## Quy ước
 
-- Nét mặt cô gái bật tắt bằng hằng `NET_MAT` đầu `tools/ve-phac-thao.js`: `true` vẽ mắt, chân mày, mũi, môi; `false` là mặt cũ chỉ có má hồng và nụ cười nhỏ. Bé thỏ có mắt hạt đen.
+- Không vẽ mắt cho cô gái và anh (anh có kính). Bé thỏ có mắt hạt đen.
 - Chữ trên trang chỉ dùng tiếng Việt.
 - Không đưa ảnh chụp thật vào repo.
