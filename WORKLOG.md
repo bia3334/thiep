@@ -177,6 +177,7 @@ Những điều dễ vấp:
 | 24/11 | Owner tạo repo `bia3334/thiep` (đổi tên từ `thiep-sinh-nhat` ngày 16/12), đẩy toàn bộ lịch sử lên nhánh `main` |
 | 16/12 | Repo giữ nhiều thiệp: dời thiệp sinh nhật vào `sinh-nhat/`, tách lời từng thiệp ra `tools/thiep/`, trang gốc thành danh sách, `thiep.html` chuyển hướng sang `sinh-nhat/` |
 | 16/12 | Thiệp giáng sinh bản nháp: nền Sài Gòn, cảnh 03 hai người nắm tay trước Nhà thờ Đức Bà, hiệu ứng theo từng đoạn thư, nhạc Đêm thánh vô cùng và Jingle Bells |
+| 19/12 | Owner muốn mọi hiệu ứng mang phong cách vẽ của tranh cuối: thay hình phát sáng trong shader bằng hình vẽ SVG (`tools/ve-hieu-ung.js`), nền không khí đổi sang đèn chấm gọn, mây màu nước, tuyết chấm, hạt giấy |
 | 24/11 | Owner chốt ý thiệp kéo vừa chúc sinh nhật vừa tỏ tình, mở tại La Mozza, mật mã 1314. Dựng bản khung `thiep.html` với chữ giữ chỗ |
 | 24/11 | Thiệp kéo: đổi thành "Gửi Hoa", màn khoá ghi "Hôm nay là", đưa câu của owner vào lời mở đầu và lời tỏ tình. Cảnh 02: phóng bàn ghế cho cân với người, làm lại GIF |
 | 24/11 | Màn khoá ghi nguyên câu của owner, bỏ cách tách câu ra hai chỗ |
@@ -223,6 +224,13 @@ Owner chốt thêm (16/12, sau bản nháp):
 - Bỏ dãy phố Sài Gòn ở các màn thư (`NEN = 'troi'`), nhà thờ chỉ còn trong tranh cuối.
 - Hiệu ứng là nền ánh sáng WebGL (đốm nhoè, cực quang, mưa, tuyết, vầng sáng, sóng lan) cộng một hình phát sáng cho hình ảnh của câu: lữ khách, bướm, hoa, lá, giọt nước mắt, chuông, trăng, ô, đèn trời, mặt trời; các câu đầu là hình người (anh, em). Bỏ sao xoáy và lấp lánh. Bảng `CANH` trong `tools/dung-thiep.js`.
 - Câu giọt nước mắt đứng riêng một màn.
+
+Owner chốt (19/12): mọi hiệu ứng mang phong cách vẽ của tờ tranh cuối.
+
+- Hình của từng câu không còn là hình phát sáng trong shader mà là hình vẽ SVG ở `tools/ve-hieu-ung.js`: nét mực `INK`, tô phẳng, bộ lọc nét rung, vệt loang và hạt giấy như tranh. Anh và em là chính hàm vẽ của tranh (`coTrai()`, `coGai('nam-tay')`), đứng như trong tranh: em bên trái, anh bên phải, tới câu "gặp nhau" thì đi lại nắm tay.
+- Shader chỉ còn vẽ không khí: đèn nhỏ chấm gọn có quầng nhạt như dây đèn trong tranh (thay đốm nhoè), mây màu nước có mép đậm (thay cực quang), tuyết chấm trắng, hạt giấy phủ nhẹ. Máy không có WebGL vẫn thấy hình vẽ.
+- Chuyển động của hình chỉ dùng transform và opacity từng mảnh; nét rung tính một lần lúc hình hiện. Thử ở máy giả lập CPU chậm 4 lần vẫn 60 khung hình mỗi giây.
+- Agent tự chọn, owner chưa duyệt: chuông vàng thắt nơ đỏ có lá nhựa ruồi, ô đỏ che hai người, đèn trời giấy cam, mặt trời bình minh nhô lên ở dưới khoảng trời trống (trước đây nằm sát mép dưới màn hình), lữ khách là anh xách đèn lồng.
 
 Việc còn mở:
 

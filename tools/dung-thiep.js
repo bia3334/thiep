@@ -26,6 +26,8 @@ const {
   MOC_MAU, DEM, NEN, MAT_TROI, HIEU_UNG, MAU_HIEU_UNG, NHAC_TEP: NHAC_DUONG, MAU_CONG,
   CHU_THU, // 'tay': thân thư dùng phông viết tay (Charm) thay cho phông sách
 } = require(TEP_NOI_DUNG);
+// hình vẽ của hiệu ứng theo câu (tools/ve-hieu-ung.js): cùng nét vẽ với tờ tranh cuối
+const HV = HIEU_UNG === 'theo-doan' ? require('./ve-hieu-ung').hieuUng() : { html: '', css: '', ten: [] };
 // THU_NGAN = null: thiệp chỉ có một bản thư, không có nút đổi bản.
 const CO_BAN_NGAN = Array.isArray(THU_NGAN);
 if (CO_BAN_NGAN && THU_NGAN.length !== THU.length - 1) throw new Error('Bản ngắn phải có đúng một mục cho mỗi đoạn thư, trừ đoạn cuối.');
@@ -431,7 +433,7 @@ ${NEN === 'sai-gon' ? `/* đèn Sài Gòn: sáng dần theo độ tối của tr
   .len{transition:opacity .4s ease;transform:none}
   .to-giay.len,.hien .to-giay.len{transform:none}
   .may,.nhac svg,.cham.sai,.sao .nhay,.nut-nhac.goi-y{animation:none}
-}
+}${HV.css ? '\n' + HV.css : ''}
 `;
 
 const NHAC_JS = NHAC ? JSON.stringify(NHAC) : 'null';
@@ -489,7 +491,8 @@ const JS_PHAO_HOA = `  /* ----- pháo hoa ở màn cuối ----- */
 /* Nền ánh sáng theo từng câu (chỉ dùng khi HIEU_UNG là 'theo-doan'). Mỗi cảnh là một bộ thông số cho shader:
    a, b, c: ba màu (c là màu vầng sáng); fx, fy: chỗ vầng sáng (0..1, fy tính từ dưới lên; bỏ trống fy thì đặt vào khoảng trời trống cạnh tờ thư);
    bo: đốm sáng nhoè (bokeh), au: cực quang, ra: mưa, sn: tuyết, gl: vầng sáng, ri: đốm bay lên, sp: lấp lánh, rp: sóng lan,
-   sw: xoáy, pu: nhịp tim, fl: chao lượn, gs: cỡ vầng sáng; m: hình phát sáng của câu (tên trong HINH bên dưới). Đổi câu thì mọi thông số trôi dần sang cảnh mới. */
+   sw: xoáy, pu: nhịp tim, fl: chao lượn, gs: cỡ vầng sáng; m: hình vẽ của câu (tên hình trong tools/ve-hieu-ung.js, vẽ cùng nét với tờ tranh cuối).
+   Đổi câu thì mọi thông số trôi dần sang cảnh mới. */
 const CANH = {
   choang:      { m: 'ngoc', a: '#FFF1C9', b: '#FFD27A', c: '#FFFFFF', bo: 0.35, gl: 0.3 },
   nhip:        { m: 'tim-dap', a: '#FF9AB0', b: '#FFC4D2', c: '#FF6F91', bo: 0.3, ri: 0.3, gl: 0.9, pu: 1 },
@@ -498,8 +501,8 @@ const CANH = {
   den:         { m: 'hai-ban', a: '#FFD27A', b: '#FFB36B', c: '#FFF1C9', bo: 0.75, gl: 0.25, ri: 0.05 },
   chieu:       { m: 'chieu', a: '#FF9AB0', b: '#FFC4D2', c: '#FF7FA0', bo: 0.3, ri: 0.3, gl: 0.5 },
   tim:         { m: 'tim', a: '#FF9AB0', b: '#FFC4D2', c: '#FF7FA0', bo: 0.55, ri: 0.6, gl: 0.5 },
-  anh:         { m: 'anh', a: '#9FCBFF', b: '#C9D8FF', c: '#9FCBFF', gl: 0.8, bo: 0.2, fx: 0.28 },
-  em:          { m: 'em', a: '#FF9AB0', b: '#FFC4D2', c: '#FFB0C4', gl: 0.8, bo: 0.2, fx: 0.72 },
+  anh:         { m: 'anh', a: '#9FCBFF', b: '#C9D8FF', c: '#9FCBFF', gl: 0.8, bo: 0.2, fx: 0.68 },
+  em:          { m: 'em', a: '#FF9AB0', b: '#FFC4D2', c: '#FFB0C4', gl: 0.8, bo: 0.2, fx: 0.32 },
   gap:         { m: 'gap', a: '#FFD27A', b: '#FF9AB0', c: '#FFE6B0', gl: 1, bo: 0.45, ri: 0.3, rp: 0.5 },
   'xuan-xanh': { m: 'hoa', a: '#A8E6B8', b: '#FFC4D2', c: '#E8FFD8', bo: 0.55, ri: 0.25, au: 0.4, fl: 0.6 },
   chuong:      { m: 'chuong', a: '#FFE6B0', b: '#FFD27A', c: '#FFF6DE', rp: 1, gl: 0.5 },
@@ -514,7 +517,7 @@ const CANH = {
   che:         { m: 'o', a: '#9FB4D8', b: '#FFD9A8', c: '#FFC48A', ra: 0.8, gl: 1, bo: 0.2 },
   'den-troi':  { m: 'den-troi', a: '#FFB36B', b: '#FFD27A', c: '#FF9A6B', bo: 0.6, ri: 0.9, gl: 0.3 },
   'lap-lanh':  { a: '#FFE08A', b: '#FFFFFF', c: '#FFE08A', bo: 0.3, gl: 0.3 },
-  'binh-minh': { m: 'mat-troi', a: '#FFC48A', b: '#FFE6B0', c: '#FFB36B', gl: 1, au: 0.5, bo: 0.25, ri: 0.1, fy: -0.12, gs: 0.55 },
+  'binh-minh': { m: 'mat-troi', a: '#FFC48A', b: '#FFE6B0', c: '#FFB36B', gl: 1, au: 0.5, bo: 0.25, ri: 0.1, fy: 0.16, gs: 0.55 },
   noel:        { m: 'gap', a: '#FFE6B0', b: '#FF9AB0', c: '#FFD27A', sn: 0.7, bo: 0.3, gl: 0.6 },
   tuyet:       { a: '#FFFFFF', b: '#E6F0FF', c: '#FFFFFF', sn: 1, bo: 0.2 },
   gio:         { m: 'la', a: '#A8E6B8', b: '#FFF1C9', c: '#FFFFFF', au: 0.8, fl: 1, bo: 0.3 },
@@ -525,43 +528,18 @@ const THONG_SO = ['bo', 'au', 'ra', 'sn', 'gl', 'ri', 'sp', 'rp', 'sw', 'pu', 'f
 const rgb = (h) => [1, 3, 5].map((i) => +(parseInt(h.slice(i, i + 2), 16) / 255).toFixed(3));
 const CANH_SO = Object.fromEntries(Object.entries(CANH).map(([ten, c]) =>
   [ten, [...rgb(c.a), ...rgb(c.b), ...rgb(c.c), c.fx ?? 0.5, c.fy ?? -9, ...THONG_SO.map((k) => c[k] || 0)]]));
-// hình phát sáng, số thứ tự khớp với nhánh trong shader
-const HINH = ['', 'tim', 'hoa', 'buom', 'lu-khach', 'giot', 'o', 'den-troi', 'chuong', 'mat-troi', 'la', 'bua', 'trang', 'anh', 'em', 'gap', 'gan',
-  'ngoc', 'tim-dap', 'nghi', 'hai-ban', 'chieu'];
-const CANH_M = Object.fromEntries(Object.entries(CANH).map(([ten, c]) => {
-  if (c.m && !HINH.includes(c.m)) throw new Error(`Cảnh "${ten}": không có hình "${c.m}".`);
-  return [ten, HINH.indexOf(c.m || '')];
+// hình vẽ của từng cảnh; tên hình gõ sai thì báo ngay lúc dựng
+const CANH_HINH = Object.fromEntries(Object.entries(CANH).map(([ten, c]) => {
+  if (c.m && HIEU_UNG === 'theo-doan' && !HV.ten.includes(c.m)) throw new Error(`Cảnh "${ten}": không có hình "${c.m}". Các hình đang có: ${HV.ten.join(', ')}`);
+  return [ten, c.m || ''];
 }));
 const SHADER = [
   'precision highp float;',
-  'uniform vec2 uR; uniform vec3 uA, uB, uC; uniform vec2 uF; uniform vec4 uP1, uP2, uP3, uPh, uM; uniform float uI;',
+  'uniform vec2 uR; uniform vec3 uA, uB, uC; uniform vec2 uF; uniform vec4 uP1, uP2, uP3, uPh; uniform float uI;',
   'float h1(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }',
   'float no(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);',
   '  return mix(mix(h1(i), h1(i + vec2(1., 0.)), f.x), mix(h1(i + vec2(0., 1.)), h1(i + vec2(1., 1.)), f.x), f.y); }',
   'float fbm(vec2 p){ float v = 0., a = .5; for (int i = 0; i < 4; i++) { v += a * no(p); p = p * 2.03 + vec2(1.7, 9.2); a *= .5; } return v; }',
-  "float dot2(vec2 v){ return dot(v, v); }",
-  "float sSeg(vec2 p, vec2 a, vec2 b){ vec2 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0., 1.); return length(pa - ba * h); }",
-  "float sEl(vec2 p, vec2 r){ return (length(p / r) - 1.) * min(r.x, r.y); }",
-  "float sTim(vec2 p){ p.x = abs(p.x); if (p.y + p.x > 1.) return sqrt(dot2(p - vec2(.25, .75))) - .35355; return sqrt(min(dot2(p - vec2(0., 1.)), dot2(p - .5 * max(p.x + p.y, 0.)))) * sign(p.x - p.y); }",
-  "vec2 xq(vec2 p, float a){ float s = sin(a), c = cos(a); return vec2(c * p.x - s * p.y, s * p.x + c * p.y); }",
-  // người: p tính từ chân, H chiều cao, ph nhịp bước, nu 1 là em (tóc dài, váy)
-  "float sNguoi(vec2 p, float H, float ph, float nu){",
-  "  float d = length(p - vec2(0., .87 * H)) - .1 * H;",
-  "  d = min(d, sSeg(p, vec2(0., .74 * H), vec2(0., .42 * H)) - .07 * H);",
-  "  float b = .1 * H * sin(ph);",
-  "  d = min(d, sSeg(p, vec2(0., .42 * H), vec2(b, 0.)) - .042 * H);",
-  "  d = min(d, sSeg(p, vec2(0., .42 * H), vec2(-b, 0.)) - .042 * H);",
-  "  d = min(d, sSeg(p, vec2(0., .68 * H), vec2(.13 * H + b * .3, .44 * H)) - .033 * H);",
-  "  d = min(d, sSeg(p, vec2(0., .68 * H), vec2(-.13 * H - b * .3, .44 * H)) - .033 * H);",
-  "  if (nu > .5) {",
-  "    d = min(d, sEl(p - vec2(0., .82 * H), vec2(.12 * H, .16 * H)));",
-  "    float w = .05 * H + max(0., .62 * H - p.y) * .5;",
-  "    d = min(d, max(abs(p.x) - w, abs(p.y - .43 * H) - .19 * H));",
-  "  }",
-  "  return d;",
-  "}",
-  // hình phát sáng: lõi đặc mềm và quầng sáng quanh viền
-  "vec3 sang(float d, vec3 k){ return k * (smoothstep(.003, -.003, d) * .8 + exp(-max(d, 0.) * 40.) * .45); }",
   'void main(){',
   '  vec2 q = gl_FragCoord.xy / uR; float as = uR.x / uR.y;',
   '  vec2 uv = vec2(q.x * as, q.y), f = vec2(uF.x * as, uF.y);',
@@ -569,25 +547,26 @@ const SHADER = [
   // xoáy quanh vầng sáng: gần thì quay nhiều, xa thì ít
   '  float xg = uPh.y * .6 / (1. + df * 3.); vec2 dd = uv - f;',
   '  vec2 sv = f + vec2(cos(xg) * dd.x - sin(xg) * dd.y, sin(xg) * dd.x + cos(xg) * dd.y);',
-  // cực quang: dải sáng mềm trôi chậm ở nửa trên
+  // mây màu nước: vệt loang trôi chậm ở nửa trên, mép đậm hơn như màu nước khô trên giấy, có hạt màu
   '  if (uP1.y > .01) {',
   '    float n = fbm(vec2(uv.x * 1.6 + t * .04 + uPh.z * .05, uv.y * 2.4 - t * .02));',
   '    float m = fbm(vec2(uv.x * .9 - t * .03, uv.y * 1.2 + n));',
-  '    c += mix(uA, uB, n) * smoothstep(.42, .78, m) * smoothstep(.05, .55, q.y) * uP1.y * .8;',
+  '    float w = smoothstep(.47, .6, m), vien = smoothstep(.45, .5, m) * smoothstep(.56, .5, m), hat = .8 + .4 * fbm(uv * 9. + 3.);',
+  '    c += mix(uA, uB, n) * (w * .42 + vien * .32) * hat * smoothstep(.05, .55, q.y) * uP1.y;',
   '  }',
-  // đốm sáng nhoè: ba lớp xa gần, trôi lên và chao nhẹ
+  // đèn nhỏ: chấm tròn gọn kèm quầng nhạt như bóng đèn dây trong tranh, ba lớp xa gần, trôi lên và chao nhẹ
   '  if (uP1.x > .01) {',
   '    for (int L = 0; L < 3; L++) {',
-  '      float fl = float(L), sc = 4. + fl * 3.;',
+  '      float fl = float(L), sc = 6. + fl * 4.;',
   '      vec2 p = sv * sc; p.y -= uPh.x * (.35 + .25 * fl); p.x += sin(uPh.z * 1.3 + floor(p.y) * 1.7 + fl) * .35 * uP3.z;',
   '      vec2 id = floor(p), g = fract(p) - .5; float h = h1(id + fl * 17.);',
   '      if (h > uP1.x) continue;',
-  '      vec2 o = (vec2(h1(id + 3.1), h1(id + 7.7)) - .5) * .3;',
-  '      float r = .12 + .16 * h1(id + 11.), d = length(g - o);',
-  '      float a = smoothstep(r, r * .72, d) * (.55 + .45 * smoothstep(0., r, d));',
-  '      a *= (.45 + .55 * h1(id + 5.)) * (.65 + .35 * sin(t * (.6 + h) + h * 40.));',
+  '      vec2 o = (vec2(h1(id + 3.1), h1(id + 7.7)) - .5) * .4;',
+  '      float r = .06 + .05 * h1(id + 11.), d = length(g - o);',
+  '      float a = smoothstep(r, r * .8, d) * .85 + smoothstep(r * 2.5, r * 2.3, d) * .2;',
+  '      a *= (.55 + .45 * h1(id + 5.)) * (.7 + .3 * sin(t * (.6 + h) + h * 40.));',
   '      vec3 k = mix(uA, uB, h1(id + 9.)); k = mix(k, uC, step(.78, h1(id + 13.)));',
-  '      c += k * a * (.7 - .15 * fl);',
+  '      c += k * a * (.75 - .15 * fl);',
   '    }',
   '  }',
   // lấp lánh: sao bốn tia chớp chậm
@@ -600,193 +579,50 @@ const SHADER = [
   '      c += mix(vec3(1.), uC, .35) * (.012 / (l + .012) + ray * .3) * tw * smoothstep(.5, 0., l);',
   '    }',
   '  }',
-  // tuyết: hai lớp bông rơi, đong đưa
+  // tuyết: chấm trắng gọn như tuyết giả trong tranh, hai lớp rơi đong đưa
   '  if (uP1.w > .01) {',
   '    for (int L = 0; L < 2; L++) {',
-  '      float fl = float(L), sc = 9. + fl * 7.;',
+  '      float fl = float(L), sc = 11. + fl * 8.;',
   '      vec2 p = uv * sc; p.y += t * (.5 + .35 * fl); p.x += sin(t * .6 + p.y * .5 + fl * 3.) * .3;',
   '      vec2 id = floor(p), g = fract(p) - .5; float h = h1(id + fl * 5. + 50.);',
   '      if (h > uP1.w * .75) continue;',
-  '      vec2 o = (vec2(h1(id + 4.), h1(id + 8.)) - .5) * .6; float r = .07 + .06 * h1(id + 6.);',
-  '      c += vec3(1.) * smoothstep(r, r * .3, length(g - o)) * (.55 - .15 * fl);',
+  '      vec2 o = (vec2(h1(id + 4.), h1(id + 8.)) - .5) * .6; float r = .06 + .05 * h1(id + 6.);',
+  '      c += vec3(1.) * smoothstep(r, r * .72, length(g - o)) * (.8 - .2 * fl);',
   '    }',
   '  }',
-  // mưa: vệt mảnh xiên, vầng sáng che mưa quanh nó
+  // mưa: nét mảnh xiên, vầng sáng che mưa quanh nó
   '  if (uP1.z > .01) {',
   '    vec2 p = vec2((uv.x + uv.y * .12) * 70., uv.y); float h = h1(vec2(floor(p.x), 3.));',
   '    float s = fract(p.y * 3. + t * (3.5 + 2. * h) + h * 9.);',
-  '    float m = step(h, .55) * smoothstep(.12, 0., abs(fract(p.x) - .5)) * smoothstep(0., .04, s) * smoothstep(.2, .04, s);',
+  '    float m = step(h, .55) * smoothstep(.14, 0., abs(fract(p.x) - .5)) * smoothstep(0., .04, s) * smoothstep(.2, .04, s);',
   '    m *= 1. - uP2.x * smoothstep(.32, .12, df);',
-  '    c += vec3(.78, .85, 1.) * m * .4 * uP1.z;',
+  '    c += vec3(.78, .85, 1.) * m * .32 * uP1.z;',
   '  }',
-  // vầng sáng, đập theo nhịp tim khi có pu
+  // vầng sáng sau hình vẽ (như quầng sáng ấm sau lưng hai người trong tranh), đập theo nhịp tim khi có pu
   '  if (uP2.x > .01) {',
   '    float beat = pow(abs(sin(t * 2.6)), 10.), sz = (.16 + uP3.w) * (1. + .18 * uP3.y * beat);',
-  '    c += uC * exp(-df * df / (sz * sz)) * uP2.x * (.9 + .4 * uP3.y * beat);',
+  '    c += uC * exp(-df * df / (sz * sz)) * uP2.x * (.6 + .3 * uP3.y * beat);',
   '  }',
   // sóng lan từ vầng sáng (chuông ngân, giọt nước)
   '  if (uP2.w > .01) {',
   '    for (int k = 0; k < 3; k++) { float ph = fract(t * .3 + float(k) / 3.);',
-  '      c += uA * (1. - ph) * smoothstep(.02, 0., abs(df - ph * .55)) * .5 * uP2.w; }',
+  '      c += uA * (1. - ph) * smoothstep(.014, 0., abs(df - ph * .55)) * .45 * uP2.w; }',
   '  }',
-  // hình phát sáng của câu: id, đã hiện bao lâu, độ hiện, cỡ
-  "  float mi = uM.x, mt = uM.y, s = uM.w; vec3 mc = vec3(0.); vec2 p = uv - f;",
-  "  if (mi > .5 && uM.z > .01) {",
-  // tim: đập theo nhịp khi cảnh có pu
-  "    if (mi < 1.5) {",
-  "      float k = s * 1.1 * (1. + .12 * pow(abs(sin(t * 2.6)), 10.) * uP3.y);",
-  "      vec2 hp = (p - vec2(0., -.45 * k + sin(t * .8) * .01)) / k;",
-  "      mc += sang(sTim(hp) * k, mix(uC, vec3(1.), .25));",
-  // hoa: một bông lớn nở rồi hai bông nhỏ nở theo
-  "    } else if (mi < 2.5) {",
-  "      for (int i = 0; i < 3; i++) { float fi = float(i);",
-  "        vec2 o = i == 0 ? vec2(0.) : vec2((fi * 2. - 3.) * .6 * s, -.35 * s);",
-  "        float sz = s * (i == 0 ? .9 : .5), b = smoothstep(fi * .7, fi * .7 + 2.5, mt);",
-  "        vec2 q = p - o; float th = atan(q.y, q.x) + t * .15 + fi;",
-  "        mc += sang(length(q) - sz * (.18 + .3 * pow(abs(cos(th * 2.5)), .7)) * b, mix(uA, uB, .35 + .3 * sin(fi * 2.)));",
-  "        mc += sang(length(q) - sz * .07 * b, vec3(1., .85, .5));",
-  "      }",
-  // bướm: ba con vỗ cánh bay lượn quanh khoảng trời trống
-  "    } else if (mi < 3.5) {",
-  "      for (int i = 0; i < 3; i++) { float fi = float(i), sz = s * (.6 - fi * .1);",
-  "        vec2 c0 = vec2(as * .5 + sin(t * .45 + fi * 2.1) * as * .3, f.y + cos(t * .6 + fi * 1.7) * s * 1.1 + (fi - 1.) * s * .6);",
-  "        vec2 q = xq(uv - c0, sin(t * .9 + fi) * .3); float fl = .2 + .8 * abs(sin(t * 7. + fi * 1.3));",
-  "        vec2 w = vec2(abs(q.x) / fl, q.y);",
-  "        float d = min(sEl(w - vec2(.3, .16) * sz, vec2(.28, .24) * sz), sEl(w - vec2(.22, -.15) * sz, vec2(.17, .15) * sz)) * fl;",
-  "        d = min(d, sSeg(q, vec2(0., -.22) * sz, vec2(0., .25) * sz) - .025 * sz);",
-  "        mc += sang(d, i == 0 ? uA : (i == 1 ? uB : uC));",
-  "      }",
-  // lữ khách: cầm đèn đi đường quanh co, tới nơi thì ngôi sao bừng sáng
-  "    } else if (mi < 4.5) {",
-  "      float tw = mod(mt, 11.), pr = smoothstep(0., 7., tw), H = s * .9, y0 = f.y - s * .6;",
-  "      float x0 = .1 * as, x1 = .74 * as, x = mix(x0, x1, pr), y = y0 + sin(pr * 12.) * s * .08;",
-  "      mc += sang(sNguoi(uv - vec2(x, y), H, tw < 7. ? tw * 7. : .5, 0.), vec3(1., .95, .85));",
-  "      mc += vec3(1., .8, .45) * exp(-dot2(uv - vec2(x + .16 * H, y + .42 * H)) / .0004) * .9;",
-  "      for (int k = 1; k < 9; k++) { float pk = pr - float(k) * .05;",
-  "        if (pk > 0.) mc += vec3(1., .85, .6) * exp(-dot2(uv - vec2(mix(x0, x1, pk), y0 + sin(pk * 12.) * s * .08)) / .00002) * .35 * (1. - float(k) / 9.); }",
-  "      vec2 st = vec2(.86 * as, y0 + s * 1.3), dv = abs(uv - st); float den = smoothstep(.9, 1., pr), ds = length(uv - st);",
-  "      mc += uC * (exp(-ds * ds / (.0006 + .003 * den)) * (.5 + den) + (smoothstep(.004, 0., dv.x) + smoothstep(.004, 0., dv.y)) * exp(-ds * 16.) * (.3 + den));",
-  // giọt nước mắt: rơi xuống mặt biển, sóng lan, chìm xuống thành vầng sáng có bọt sáng bầu bạn
-  "    } else if (mi < 5.5) {",
-  "      float tw = mod(mt, 7.), ys = max(.05, f.y - s * .8);",
-  "      float wy = ys + sin(uv.x * 30. + t * 1.4) * .003 + sin(uv.x * 11. - t) * .004;",
-  "      mc += uA * (exp(-abs(uv.y - wy) * 160.) * .6 + smoothstep(wy, wy - .25, uv.y) * step(uv.y, wy) * .12);",
-  "      if (tw < 1.6) {",
-  "        vec2 q = uv - vec2(f.x, mix(ys + s * 1.3, ys, pow(tw / 1.6, 2.))); float r = s * .09;",
-  "        mc += sang(min(length(q) - r, sSeg(q, vec2(0.), vec2(0., 2.2 * r)) - r * (1. - clamp(q.y / (2.2 * r), 0., 1.))), mix(uB, vec3(1.), .4));",
-  "      } else {",
-  "        float a = tw - 1.6; vec2 op = vec2(f.x, ys - a * .025);",
-  "        for (int k = 0; k < 3; k++) { float rr = (a - float(k) * .35) * .09;",
-  "          if (rr > 0.) mc += uB * smoothstep(.006, 0., abs(length((uv - vec2(f.x, ys)) * vec2(1., 4.)) - rr)) * exp(-a * .8) * .8; }",
-  "        mc += mix(uB, vec3(1.), .5) * exp(-dot2(uv - op) / (.0005 + a * .0006)) * smoothstep(5.4, 2., a);",
-  "        for (int k = 0; k < 6; k++) { float fk = float(k), hk = fract(sin(fk * 12.9 + 1.) * 43758.5);",
-  "          vec2 bp = op + vec2((hk - .5) * .12 * a, -.02 + fract(a * .12 + hk) * .06);",
-  "          mc += vec3(.85, .95, 1.) * exp(-dot2(uv - bp) / .00003) * .5 * smoothstep(5.4, 3., a) * smoothstep(.3, 1., a); }",
-  "      }",
-  // chiếc ô: hai người đứng dưới ô giữa trời mưa
-  "    } else if (mi < 6.5) {",
-  "      float R = s * .8; vec2 q = p - vec2(0., R * .3);",
-  "      float d = max(sEl(q, vec2(R, R * .72)), -q.y);",
-  "      for (int k = 0; k < 4; k++) d = max(d, -(length(q - vec2(-R * .75 + float(k) * R * .5, 0.)) - R * .25));",
-  "      mc += sang(d, uC);",
-  "      mc += sang(sSeg(q, vec2(0., .7 * R), vec2(0., -.95 * R)) - .018 * R, vec3(1., .9, .75));",
-  "      mc += sang(sNguoi(q - vec2(-.22 * R, -R * 1.15), R * 1.05, .4, 0.), vec3(.9, .86, .8));",
-  "      mc += sang(sNguoi(q - vec2(.22 * R, -R * 1.15), R * .95, .4, 1.), vec3(.9, .82, .82));",
-  // đèn trời: từng cặp bay lên cạnh nhau
-  "    } else if (mi < 7.5) {",
-  "      for (int i = 0; i < 2; i++) { float fi = float(i), tw = mod(mt + fi * 5., 10.), vis = smoothstep(10., 7., tw) * smoothstep(0., 1., tw);",
-  "        float y = f.y - s * 1.2 + tw * s * .32, x = f.x + (fi - .5) * s * 1.4 + sin(tw * .8 + fi) * .01;",
-  "        for (int j = 0; j < 2; j++) { vec2 q = uv - vec2(x + (float(j) - .5) * s * .32, y + float(j) * s * .04);",
-  "          vec2 b = abs(q) - vec2(.075, .1) * s;",
-  "          mc += sang(length(max(b, 0.)) + min(max(b.x, b.y), 0.) - .03 * s, vec3(1., .62, .35)) * vis;",
-  "          mc += vec3(1., .85, .5) * exp(-dot2(q + vec2(0., .05 * s)) / (s * s * .004)) * .8 * vis; }",
-  "      }",
-  // chuông: đung đưa quanh móc treo, quả lắc gõ
-  "    } else if (mi < 8.5) {",
-  "      float a = sin(t * 2.4) * .3; vec2 pv = vec2(0., .45 * s), q = xq(p - pv, -a) + pv;",
-  "      float yy = clamp((.38 * s - q.y) / (.76 * s), 0., 1.);",
-  "      float d = max(abs(q.x) - s * (.1 + .22 * yy * yy), abs(q.y) - .38 * s);",
-  "      d = min(d, sEl(q - vec2(0., -.38 * s), vec2(.33 * s, .05 * s)));",
-  "      d = min(d, abs(length(q - vec2(0., .43 * s)) - .05 * s) - .012 * s);",
-  "      mc += sang(d, mix(uB, vec3(1.), .3));",
-  "      mc += sang(length(q - vec2(sin(t * 2.4 + 1.) * .05 * s, -.47 * s)) - .05 * s, vec3(1., .9, .6));",
-  // mặt trời: nhô lên chậm từ dưới, tia nắng xoay nhẹ
-  "    } else if (mi < 9.5) {",
-  "      vec2 sc = vec2(f.x, f.y + .05 + smoothstep(0., 6., mt) * .2); float ds = length(uv - sc), th = atan(uv.y - sc.y, uv.x - sc.x);",
-  "      mc += sang(ds - .075, vec3(1., .82, .55));",
-  "      mc += vec3(1., .7, .4) * (exp(-ds * 5.) * .35 + pow(.5 + .5 * cos(th * 12. + t * .2), 6.) * exp(-ds * 7.) * .25);",
-  // lá bay theo gió
-  "    } else if (mi < 10.5) {",
-  "      for (int i = 0; i < 7; i++) { float fi = float(i), h = fract(sin(fi * 78.233) * 43758.5);",
-  "        vec2 c0 = vec2(fract(t * (.05 + h * .03) + h) * (as + .3) - .15, f.y + (fract(h * 7.3) - .5) * s * 3. + sin(t * 1.3 + fi) * .02);",
-  "        vec2 q = xq(uv - c0, t * (.8 + h) + fi); float r = s * (.22 + h * .1);",
-  "        mc += sang(max(length(q - vec2(.55 * r, 0.)), length(q + vec2(.55 * r, 0.))) - .85 * r, mix(uA, uB, h));",
-  "      }",
-  // bùa yêu: vòng phép xoay với ngôi sao năm cánh và chấm sáng
-  "    } else if (mi < 11.5) {",
-  "      float r1 = s * .75, l = length(p);",
-  "      mc += sang(min(abs(l - r1) - .003, abs(l - r1 * .82) - .002), uA);",
-  "      for (int k = 0; k < 5; k++) { float a1 = t * .2 + float(k) * 1.2566, a2 = a1 + 2.5133;",
-  "        mc += sang(sSeg(p, vec2(cos(a1), sin(a1)) * r1 * .82, vec2(cos(a2), sin(a2)) * r1 * .82) - .0015, uC) * .8; }",
-  "      for (int k = 0; k < 12; k++) { float ak = -t * .3 + float(k) * .5236;",
-  "        mc += uB * exp(-dot2(p - vec2(cos(ak), sin(ak)) * r1 * .91) / .00002) * .8; }",
-  // trăng lưỡi liềm lặng lẽ
-  "    } else if (mi < 12.5) {",
-  "      vec2 q = p - vec2(0., sin(t * .5) * .008); float r = s * .45;",
-  "      mc += sang(max(length(q) - r, -(length(q - vec2(.38, .18) * r) - r * .88)), vec3(1., .96, .82)) + vec3(1., .95, .8) * exp(-length(q) * 9.) * .15;",
-  // hai người: anh bên trái, em bên phải; gặp: đi lại gần, trái tim hiện ra; gần: tiến lại gần nhau
-  "    } else if (mi < 16.5) {",
-  "      float H = s * 1.1, fy0 = f.y - H * .5;",
-  "      if (mi < 13.5) mc += sang(sNguoi(uv - vec2(.28 * as, fy0), H, .4, 0.), vec3(.8, .9, 1.));",
-  "      else if (mi < 14.5) mc += sang(sNguoi(uv - vec2(.72 * as, fy0), H * .93, .4, 1.), vec3(1., .85, .9));",
-  "      else {",
-  "        bool hen = mi < 15.5; float e = smoothstep(0., hen ? 3. : 4.5, mt), x0 = hen ? .44 : .38, ph = e < .999 ? mt * 6. : .4;",
-  "        mc += sang(sNguoi(uv - vec2(mix(.24, x0, e) * as, fy0), H, ph, 0.), vec3(.85, .92, 1.));",
-  "        mc += sang(sNguoi(uv - vec2(mix(.76, 1. - x0, e) * as, fy0), H * .93, ph + 1.5, 1.), vec3(1., .86, .92));",
-  "        if (hen) { float k = s * .45 * smoothstep(3., 4., mt) * (1. + .1 * pow(abs(sin(t * 2.6)), 10.));",
-  "          if (k > .001) mc += sang(sTim((uv - vec2(.5 * as, fy0 + H * 1.15)) / k) * k, uC); }",
-  "      }",
-  "    } else {",
-  "      float H = s * 1.1, fy0 = f.y - H * .5, cx = .5 * as; vec3 kA = vec3(.85, .92, 1.);",
-  // ngốc nghếch: anh lắc lư như choáng váng
-  "      if (mi < 17.5) mc += sang(sNguoi(xq(uv - vec2(cx, fy0), sin(t * 1.6) * .09), H, .4, 0.), kA);",
-  // tim đập rộn ràng: trái tim đập trong ngực anh
-  "      else if (mi < 18.5) {",
-  "        mc += sang(sNguoi(uv - vec2(cx, fy0), H, .4, 0.), kA) * .4;",
-  "        float k = H * .26 * (1. + .35 * pow(abs(sin(t * 3.)), 8.));",
-  "        mc += sang(sTim((uv - vec2(cx, fy0 + H * .46)) / k) * k, vec3(1., .2, .4)) * 1.6;",
-  // tự hỏi: anh đứng, vài đốm suy nghĩ bay lên trên đầu
-  "      } else if (mi < 19.5) {",
-  "        mc += sang(sNguoi(uv - vec2(cx, fy0), H, .4, 0.), kA);",
-  "        for (int k = 0; k < 3; k++) { float ph = fract(t * .35 + float(k) / 3.);",
-  "          mc += vec3(1., .95, .85) * exp(-dot2(uv - vec2(cx + .05 * H + ph * .14 * H, fy0 + H * (1.05 + ph * .5))) / (H * H * .0015 * (.4 + ph))) * (1. - ph) * .9; }",
-  // hai phiên bản: bên trái lạnh, gồng mình run nhẹ; bên phải ấm, thả lỏng đung đưa
-  "      } else if (mi < 20.5) {",
-  "        mc += sang(sNguoi(uv - vec2(cx - .2 * as + sin(t * 9.) * .002, fy0), H, .4, 0.), vec3(.6, .75, 1.));",
-  "        mc += sang(sNguoi(xq(uv - vec2(cx + .2 * as, fy0), sin(t * 1.2) * .04), H, .4, 0.), vec3(1., .78, .6));",
-  // chiều em: anh và em đứng cạnh nhau, trái tim giữa hai bàn tay
-  "      } else {",
-  "        mc += sang(sNguoi(uv - vec2(cx - .1 * as, fy0), H, .4, 0.), kA);",
-  "        mc += sang(sNguoi(uv - vec2(cx + .1 * as, fy0), H * .93, .4, 1.), vec3(1., .86, .92));",
-  "        float k = H * .16 * (1. + .1 * pow(abs(sin(t * 2.6)), 10.));",
-  "        mc += sang(sTim((uv - vec2(cx, fy0 + H * .36 + sin(t * 1.2) * .004)) / k) * k, uC);",
-  "      }",
-  "    }",
-  "  }",
-  "  c += mc * uM.z;",
+  '  c *= .86 + .28 * h1(floor(gl_FragCoord.xy));', // hạt giấy
   '  c *= uI; c = c / (1. + c * .45);', // sáng mềm, không cháy trắng
   '  gl_FragColor = vec4(c, clamp(max(c.r, max(c.g, c.b)), 0., 1.));',
   '}',
 ].join(' ');
-const JS_THEO_DOAN = `  /* ----- nền ánh sáng theo từng câu: đọc tới câu nào, cả bầu trời chuyển sang cảnh của câu đó -----
-     Một shader WebGL vẽ ánh sáng mềm (đốm nhoè, cực quang, mưa, tuyết, vầng sáng) trên canvas nằm sau chữ.
-     Máy không có WebGL thì chỉ còn bầu trời đổi màu. */
+const JS_THEO_DOAN = `  /* ----- hiệu ứng theo từng câu: đọc tới câu nào, cả bầu trời chuyển sang cảnh của câu đó -----
+     Hai lớp nằm sau chữ: shader WebGL vẽ không khí (đèn nhỏ, mây màu nước, mưa, tuyết, vầng sáng) trên canvas,
+     rồi hình vẽ của câu (lớp #hinh-ve, cùng nét vẽ với tờ tranh cuối) đặt vào khoảng trời trống.
+     Máy không có WebGL thì vẫn có hình vẽ, chỉ mất lớp không khí. */
   var giam = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var cv = document.getElementById('phao-hoa');
   var gl = cv.getContext && (cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }) || cv.getContext('experimental-webgl'));
-  var CANH = ${JSON.stringify(CANH_SO)}, CANH_M = ${JSON.stringify(CANH_M)};
+  var CANH = ${JSON.stringify(CANH_SO)}, CANH_HINH = ${JSON.stringify(CANH_HINH)}, lopHinh = document.getElementById('hinh-ve');
   var hu = null, the = null, dangVe = false, truoc = 0, U = {};
-  var mo = { id: 0, t: 0, op: 0, s: 0.12, s2: 0.12 }; // hình đang hiện: đổi câu thì hình cũ mờ đi rồi hình mới hiện lên
+  var mo = { id: '', op: 0, s: 0.12, s2: 0.12, s0: 0.12, el: null }; // hình đang hiện: đổi câu thì hình cũ mờ đi rồi hình mới hiện lên
   var cur = new Array(24).fill(0), ph = [0, 0, 0, 0]; // ph: pha đốm bay lên, pha xoáy, pha chao, thời gian (giây)
   if (gl) {
     var vs = gl.createShader(gl.VERTEX_SHADER), fs = gl.createShader(gl.FRAGMENT_SHADER), pr = gl.createProgram();
@@ -800,15 +636,27 @@ const JS_THEO_DOAN = `  /* ----- nền ánh sáng theo từng câu: đọc tới
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); // một tam giác phủ cả màn hình
     var vp = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(vp); gl.vertexAttribPointer(vp, 2, gl.FLOAT, false, 0, 0);
-    ['uR', 'uA', 'uB', 'uC', 'uF', 'uP1', 'uP2', 'uP3', 'uPh', 'uM', 'uI'].forEach(function(n){ U[n] = gl.getUniformLocation(pr, n); });
+    ['uR', 'uA', 'uB', 'uC', 'uF', 'uP1', 'uP2', 'uP3', 'uPh', 'uI'].forEach(function(n){ U[n] = gl.getUniformLocation(pr, n); });
   }
   function coGian(){ // nửa độ phân giải: ánh sáng nhoè sẵn nên không cần nét, máy yếu vẫn mượt
+    if (mo.el) mo.el.style.setProperty('--W', cv.clientWidth + 'px');
+    if (!gl) return;
     var s = Math.min(window.devicePixelRatio || 1, 2) * 0.5;
     cv.width = Math.round(cv.clientWidth * s); cv.height = Math.round(cv.clientHeight * s);
     gl.viewport(0, 0, cv.width, cv.height);
   }
+  function hienHinh(m){ // đổi hình vẽ; hình mới hiện thì chuyển động của nó chạy lại từ đầu
+    if (mo.el) mo.el.classList.remove('hien');
+    mo.el = m && lopHinh ? lopHinh.querySelector('.hv[data-m="' + m + '"]') : null;
+    if (!mo.el) return;
+    mo.s0 = mo.s2; // cỡ lúc hiện; sau đó chỉ phóng bằng transform để nét vẽ không phải tính lại
+    mo.el.style.setProperty('--q', (mo.s0 * cv.clientHeight / 500).toFixed(4)); // người cao khoảng 1,7 lần mo.s
+    mo.el.style.setProperty('--W', cv.clientWidth + 'px');
+    mo.el.style.opacity = 0;
+    mo.el.classList.add('hien');
+  }
   function datHu(ten){
-    if (giam || !gl) return;
+    if (giam) return;
     hu = ten && CANH[ten] ? ten : null;
     if (hu && !dangVe) { coGian(); dangVe = true; truoc = 0; requestAnimationFrame(khung); }
   }
@@ -828,19 +676,27 @@ const JS_THEO_DOAN = `  /* ----- nền ánh sáng theo từng câu: đọc tới
     var dt = truoc ? Math.min(50, ts - truoc) : 16; truoc = ts;
     var tg = mucTieu(), k = 1 - Math.exp(-dt / 900); // trôi dần sang cảnh mới trong khoảng hai giây
     for (var i = 0; i < 24; i++) cur[i] += (tg[i] - cur[i]) * k;
-    if (!hu && cur[23] < 0.004) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); dangVe = false; return; }
+    if (!hu && cur[23] < 0.004) {
+      if (gl) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
+      hienHinh(''); mo.id = ''; mo.op = 0; dangVe = false; return;
+    }
     var s = dt / 1000; ph[0] += cur[16] * s; ph[1] += cur[19] * s; ph[2] += (0.3 + cur[21]) * s; ph[3] += s;
+    if (gl) {
     gl.uniform2f(U.uR, cv.width, cv.height);
     gl.uniform3f(U.uA, cur[0], cur[1], cur[2]); gl.uniform3f(U.uB, cur[3], cur[4], cur[5]); gl.uniform3f(U.uC, cur[6], cur[7], cur[8]);
     gl.uniform2f(U.uF, cur[9], cur[10]);
     gl.uniform4f(U.uP1, cur[11], cur[12], cur[13], cur[14]); gl.uniform4f(U.uP2, cur[15], cur[16], cur[17], cur[18]);
     gl.uniform4f(U.uP3, cur[19], cur[20], cur[21], cur[22]); gl.uniform4f(U.uPh, ph[0], ph[1], ph[2], ph[3]);
-    var mm = hu ? CANH_M[hu] || 0 : 0;
-    if (mo.id !== mm) { mo.op -= dt / 450; if (mo.op <= 0) { mo.op = 0; mo.id = mm; mo.t = 0; } } else mo.op = Math.min(1, mo.op + dt / 700);
-    mo.t += s; mo.s += (mo.s2 - mo.s) * k;
-    gl.uniform4f(U.uM, mo.id, mo.t, mo.op, mo.s);
     gl.uniform1f(U.uI, cur[23]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    var mm = hu ? CANH_HINH[hu] || '' : '';
+    if (mo.id !== mm) { mo.op -= dt / 450; if (mo.op <= 0) { mo.op = 0; mo.id = mm; hienHinh(mm); } } else mo.op = Math.min(1, mo.op + dt / 700);
+    mo.s += (mo.s2 - mo.s) * k;
+    if (mo.el) { // tâm hình theo vầng sáng (fy tính từ dưới lên), phóng theo khoảng trời trống
+      mo.el.style.opacity = (mo.op * Math.min(1, cur[23] * 1.2)).toFixed(3);
+      mo.el.style.transform = 'translate3d(0,' + ((1 - cur[10]) * cv.clientHeight).toFixed(1) + 'px,0) scale(' + (mo.s / mo.s0).toFixed(4) + ')';
+    }
     requestAnimationFrame(khung);
   }
   // màn cuối do lớp quan sát từng đoạn lo; giữ tên này cho phần "xem lại từ đầu"
@@ -1154,7 +1010,7 @@ const THAN = `<!-- ============================================================
   <div class="mat-troi" id="mat-troi"></div>
   ${veSao()}
   <div class="may a"></div><div class="may b"></div><div class="may c"></div>
-  ${HIEU_UNG === 'theo-doan' ? CANVAS : ''}
+  ${HIEU_UNG === 'theo-doan' ? CANVAS + HV.html : ''}
   ${NEN === 'sai-gon' ? veSaiGon() : NEN === 'troi' ? '' : veDoi()}
 </div>
 

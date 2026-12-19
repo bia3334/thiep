@@ -12,7 +12,8 @@ const KHOA = { tieuDe: ['Giáng sinh này', 'thật may mắn khi có em'], phu:
 
 /* LÁ THƯ: mỗi phần tử là một màn. Đoạn đầu ở màn mở đầu, đoạn cuối gắn vào tờ tranh, các đoạn giữa mỗi đoạn một màn kéo.
    Mỗi màn viết dạng { doan, tho, hu }. tho: [dòng, ...] (chỉ ở các màn giữa) giữ nguyên từng dòng như khổ thơ.
-   hu là cảnh ánh sáng phủ cả bầu trời làm nền (shader WebGL; màu và thông số từng cảnh ở CANH trong dung-thiep.js):
+   hu là cảnh của câu: không khí trên cả bầu trời (shader WebGL) cộng một hình vẽ cùng nét với tờ tranh cuối
+   (hình vẽ ở tools/ve-hieu-ung.js, màu và thông số từng cảnh ở CANH trong dung-thiep.js):
      - một chuỗi: cả màn một cảnh (đoạn chỉ có một câu thì hiện to giữa trời);
      - một mảng: mỗi câu của doan rồi mỗi dòng tho một cảnh, null là trời lặng. Tờ thư đứng yên,
        tới câu nào thì câu đó hiện ra và trời trôi dần sang cảnh của câu đó. Số cảnh phải bằng số câu cộng số dòng thơ.
