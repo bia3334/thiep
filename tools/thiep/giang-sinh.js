@@ -12,7 +12,8 @@ const KHOA = { tieuDe: ['Giáng sinh này', 'thật may mắn khi có em'], phu:
 
 /* LÁ THƯ: mỗi phần tử là một màn. Đoạn đầu ở màn mở đầu, đoạn cuối gắn vào tờ tranh, các đoạn giữa mỗi đoạn một màn kéo.
    Mỗi màn viết dạng { doan, tho, hu }. tho: [dòng, ...] (chỉ ở các màn giữa) giữ nguyên từng dòng như khổ thơ.
-   hu là cảnh ánh sáng phủ cả bầu trời làm nền (shader WebGL; màu và thông số từng cảnh ở CANH trong dung-thiep.js):
+   hu là cảnh của câu: không khí trên cả bầu trời (shader WebGL) cộng một hình vẽ cùng nét với tờ tranh cuối
+   (hình vẽ ở tools/ve-hieu-ung.js, màu và thông số từng cảnh ở CANH trong dung-thiep.js):
      - một chuỗi: cả màn một cảnh (đoạn chỉ có một câu thì hiện to giữa trời);
      - một mảng: mỗi câu của doan rồi mỗi dòng tho một cảnh, null là trời lặng. Tờ thư đứng yên,
        tới câu nào thì câu đó hiện ra và trời trôi dần sang cảnh của câu đó. Số cảnh phải bằng số câu cộng số dòng thơ.
@@ -44,6 +45,8 @@ const THU = [
   { doan: 'Như giọt nước mắt chìm xuống đáy biển thoát khỏi nỗi cô đơn', hu: 'giot' },
   { doan: 'Em có nói trong thư rằng tính em hay lo lắng và sợ một ngày nào đó sẽ không còn bên anh. Anh đoán rằng có thể em thấy bất an về chuyện cũ của anh, hoặc là sự ngăn cản từ gia đình. Anh đã từng nói với em, anh đã gác lại những câu chuyện cũ, còn những câu chuyện hiện tại và tương lai, anh sẽ đứng ra giải quyết. Vì anh nghĩ, sẽ là vợ chồng thì điều đầu tiên chúng ta cần làm là đứng về phía nhau. Và xui cho em, anh là người rất giỏi và thích giải quyết vấn đề.', hu: ['mua', 'mua', 'che', 'den-troi', 'lap-lanh'] },
   { doan: 'Em có hỏi tại sao anh không nôn tới sinh nhật của anh. Bởi vì, từ khi có em anh đã thấy yên lòng. Điều anh nôn nhất có lẽ là được sáng mai thức dậy thấy em bên cạnh. Giáng sinh này, và những giáng sinh sau nữa, anh chỉ muốn ở bên em.', hu: ['em', 'yen', 'binh-minh', 'noel'] },
+  // owner thêm ngày 19/12; agent sửa câu chữ, owner duyệt
+  { doan: 'Và điều anh luôn muốn nói với em là: tình yêu của anh rất dễ thấy. Em có thể thấy nó trong ánh mắt anh, trong từng việc anh làm. Bất cứ điều gì em nghĩ tới, tình yêu anh dành cho em cũng sẽ cố gắng có mặt ở đó. Bởi vì anh luôn mong em hạnh phúc. Em hạnh phúc là anh hạnh phúc.', hu: ['tim', 'anh', 'hoa-no', 'binh-minh', 'chieu'] },
   { doan: 'Cảm ơn em vì đã đến bên anh. Em là món quà to lớn nhất đời anh. Anh sẽ có một sinh nhật và giáng sinh vui vẻ khi bên em.', hu: 'tuyet' },
 ];
 // Thiệp này chỉ có một bản thư. Muốn có bản ngắn thì viết theo mẫu THU_NGAN của tools/thiep/sinh-nhat.js.

@@ -26,7 +26,9 @@ Mỗi thư mục có:
 - `tools/thiep/*.js`: nội dung từng thiệp: lá thư, mật mã, câu màn khoá, bảng màu trời, nền (`da-lat` hoặc `sai-gon`), đường đi mặt trời, hiệu ứng, nhạc.
 - `tools/lam-gif.js`: chụp từng khung của tranh rồi ghép GIF.
 - `tools/lam-nhac.py [tên thiệp]`: soạn và thu nhạc hộp nhạc (cần numpy, ffmpeg).
+- `tools/ve-hieu-ung.js`: hình vẽ của hiệu ứng theo từng câu (thiệp giáng sinh), cùng nét vẽ với tờ tranh cuối. `dung-thiep.js` tự gọi.
 - `tools/chup.js`: chụp tranh và cắt cận để tự soi (ảnh ra `kiem-tra/`, không đưa vào git).
+- `tools/chup-hieu-ung.js [tên thiệp] [số câu...]`: mở khoá thiệp, chụp hiệu ứng của từng câu ở cỡ điện thoại (ảnh ra `kiem-tra/`). Đặt `TL=2` để chụp nét gấp đôi.
 - `tools/font-theu.css`, `tools/lay-font.js`: phông Charm đậm nhúng base64 và script tải lại.
 
 ## Dựng lại
@@ -50,7 +52,9 @@ node tools/dung-thiep.js giang-sinh
 
 ## Lá thư và hiệu ứng theo đoạn
 
-Mảng `THU`: mỗi phần tử là một màn. Đoạn đầu nằm ở màn mở đầu, đoạn cuối gắn vào tờ tranh, các đoạn giữa mỗi đoạn một màn kéo. Một phần tử có thể là chuỗi, `{ doan, tho }` (kèm khổ thơ) hoặc `{ doan, hu }`. Có `hu` thì khi màn đó nằm giữa màn hình, trời chạy hiệu ứng: `gio`, `den`, `sao-bang`, `chuong`, `tim`, `tuyet` (đặt `HIEU_UNG = 'theo-doan'` trong file thiệp). `LOI_DAN` + `LOI_CUOI` phải ghép lại đúng đoạn cuối, script báo lỗi nếu lệch. `THU_NGAN = null` thì thiệp chỉ có một bản thư.
+Mảng `THU`: mỗi phần tử là một màn. Đoạn đầu nằm ở màn mở đầu, đoạn cuối gắn vào tờ tranh, các đoạn giữa mỗi đoạn một màn kéo. Một phần tử có thể là chuỗi, `{ doan, tho }` (kèm khổ thơ) hoặc `{ doan, hu }`. Có `hu` thì khi màn đó nằm giữa màn hình, trời chạy hiệu ứng: `gio`, `den`, `sao-bang`, `chuong`, `tim`, `tuyet` (đặt `HIEU_UNG = 'theo-doan'` trong file thiệp).
+
+Mỗi hiệu ứng có hai lớp: không khí trên cả bầu trời (shader WebGL: đèn nhỏ, mây màu nước, mưa, tuyết, vầng sáng) và một hình vẽ của câu (khoá `m` trong bảng `CANH` của `dung-thiep.js`). Hình vẽ nằm ở `tools/ve-hieu-ung.js`, cùng phong cách với tờ tranh cuối: nét mực, tô phẳng, nét rung, hạt giấy, anh và em dùng đúng hàm `coTrai()`, `coGai('nam-tay')` của tranh. Thêm hình mới thì viết một mục trong `veTatCa()` rồi gọi tên đó ở `m`. `LOI_DAN` + `LOI_CUOI` phải ghép lại đúng đoạn cuối, script báo lỗi nếu lệch. `THU_NGAN = null` thì thiệp chỉ có một bản thư.
 
 ## Nhân vật và chuyển động trong tranh
 
