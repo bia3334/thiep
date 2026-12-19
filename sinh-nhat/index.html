@@ -190,6 +190,13 @@ div.ban-ngan, div.ban-dai{width:100%;display:flex;flex-direction:column;align-it
 .cg-chop,.cong .nhap{animation:cg-chop 2s ease-in-out var(--d,0s) infinite}
 .cong .lac{animation:cg-lac 4s ease-in-out var(--d,0s) infinite;--a:2deg}
 
+/* bàn phím: viên kẹo tròn màu pastel, viền mực như nét tranh, số viết tay */
+.phim button:not(.xoa){position:relative;background:var(--keo,#F6B8C8);border:1.6px solid #3B4560;color:#3B4560;font-family:var(--chu-tay);font-weight:700;font-size:1.75rem;
+  box-shadow:inset -5px -6px 0 rgba(59,69,96,.13),0 3px 0 rgba(59,69,96,.35)}
+.phim button:not(.xoa)::after{content:'';position:absolute;left:20%;top:16%;width:18%;height:11%;border-radius:50%;background:#FFFFFF;opacity:.75;transform:rotate(-35deg)}
+.phim button:nth-child(5n+2){--keo:#A9C4EE}.phim button:nth-child(5n+3){--keo:#FFD98A}.phim button:nth-child(5n+4){--keo:#C9BDEB}.phim button:nth-child(5n+5){--keo:#A8D8C0}
+.phim button:not(.xoa):active{background:var(--keo,#F6B8C8);transform:translateY(2px) scale(.95);box-shadow:inset -3px -4px 0 rgba(59,69,96,.13),0 1px 0 rgba(59,69,96,.35)}
+.phim .xoa{font-family:var(--chu-tay);font-weight:700;font-size:1.25rem}
 .cg-bong{position:absolute;width:clamp(36px,10vw,52px);top:44vh;animation:cg-bong 5s ease-in-out var(--d,0s) infinite}
 /* bóng bay đứng hai bên bàn phím, không che lời trên màn khoá */
 .cg-bong.a{left:4%}.cg-bong.b{left:13%;width:clamp(28px,8vw,40px);top:56vh;--d:-2s}.cg-bong.c{right:5%;top:48vh;--d:-1s}

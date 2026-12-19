@@ -201,6 +201,13 @@ const CSS_CHUNG = `
 `;
 const CSS = {
   'sinh-nhat': `
+/* bàn phím: viên kẹo tròn màu pastel, viền mực như nét tranh, số viết tay */
+.phim button:not(.xoa){position:relative;background:var(--keo,#F6B8C8);border:1.6px solid ${INK};color:${INK};font-family:var(--chu-tay);font-weight:700;font-size:1.75rem;
+  box-shadow:inset -5px -6px 0 rgba(59,69,96,.13),0 3px 0 rgba(59,69,96,.35)}
+.phim button:not(.xoa)::after{content:'';position:absolute;left:20%;top:16%;width:18%;height:11%;border-radius:50%;background:#FFFFFF;opacity:.75;transform:rotate(-35deg)}
+.phim button:nth-child(5n+2){--keo:#A9C4EE}.phim button:nth-child(5n+3){--keo:#FFD98A}.phim button:nth-child(5n+4){--keo:#C9BDEB}.phim button:nth-child(5n+5){--keo:#A8D8C0}
+.phim button:not(.xoa):active{background:var(--keo,#F6B8C8);transform:translateY(2px) scale(.95);box-shadow:inset -3px -4px 0 rgba(59,69,96,.13),0 1px 0 rgba(59,69,96,.35)}
+.phim .xoa{font-family:var(--chu-tay);font-weight:700;font-size:1.25rem}
 .cg-bong{position:absolute;width:clamp(36px,10vw,52px);top:44vh;animation:cg-bong 5s ease-in-out var(--d,0s) infinite}
 /* bóng bay đứng hai bên bàn phím, không che lời trên màn khoá */
 .cg-bong.a{left:4%}.cg-bong.b{left:13%;width:clamp(28px,8vw,40px);top:56vh;--d:-2s}.cg-bong.c{right:5%;top:48vh;--d:-1s}
@@ -214,6 +221,16 @@ const CSS = {
 @media (prefers-reduced-motion: reduce){ .cg-lac,.cg-bong,.cg-chop,.cong .nhap,.cong .lac,.cham .cg-lua{animation:none!important} }
 `,
   'giang-sinh': `
+/* bàn phím: nút viền vàng như quả châu thuỷ tinh, đỉnh phủ một lớp tuyết, số viết tay màu kem */
+.phim button:not(.xoa){position:relative;background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.24),rgba(255,255,255,.07) 58%,rgba(20,26,70,.2));
+  border:2px solid #E9C46A;color:#FFF3D6;font-family:var(--chu-tay);font-weight:700;font-size:1.75rem;
+  box-shadow:0 0 0 3px rgba(233,196,106,.16),0 0 16px rgba(255,214,122,.2)}
+.phim button:not(.xoa)::before{content:'';position:absolute;top:-6px;left:var(--tl,16%);width:var(--tw,64%);height:15px;background:#FFFFFF;border:1.3px solid ${INK};
+  border-radius:12px 12px 9px 9px / 10px 10px 7px 7px;box-shadow:inset 0 -3px 0 #DCE4F2}
+.phim button:not(.xoa)::after{content:'';position:absolute;top:6px;left:calc(var(--tl,16%) + var(--tw,64%) * .3);width:6px;height:8px;border-radius:0 0 4px 4px;background:#FFFFFF;border:1.3px solid ${INK};border-top:none}
+.phim button:nth-child(3n+2){--tl:22%;--tw:58%}.phim button:nth-child(3n){--tl:12%;--tw:70%}
+.phim button:not(.xoa):active{background:rgba(255,214,122,.32);transform:scale(.95)}
+.phim .xoa{font-family:var(--chu-tay);font-weight:700;font-size:1.25rem;color:#FFF3D6}
 .cg-tuyet{position:absolute;inset:0;overflow:hidden}
 .cg-tuyet i{position:absolute;top:-8px;border-radius:50%;background:#FFFFFF;opacity:.85;animation:cg-roi var(--t,8s) linear var(--d,0s) infinite}
 @keyframes cg-roi{from{transform:translate(0,0)}to{transform:translate(var(--dx,0px),105vh)}}
