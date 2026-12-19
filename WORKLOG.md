@@ -178,6 +178,7 @@ Những điều dễ vấp:
 | 16/12 | Repo giữ nhiều thiệp: dời thiệp sinh nhật vào `sinh-nhat/`, tách lời từng thiệp ra `tools/thiep/`, trang gốc thành danh sách, `thiep.html` chuyển hướng sang `sinh-nhat/` |
 | 16/12 | Thiệp giáng sinh bản nháp: nền Sài Gòn, cảnh 03 hai người nắm tay trước Nhà thờ Đức Bà, hiệu ứng theo từng đoạn thư, nhạc Đêm thánh vô cùng và Jingle Bells |
 | 19/12 | Owner muốn mọi hiệu ứng mang phong cách vẽ của tranh cuối: thay hình phát sáng trong shader bằng hình vẽ SVG (`tools/ve-hieu-ung.js`), nền không khí đổi sang đèn chấm gọn, mây màu nước, tuyết chấm, hạt giấy |
+| 19/12 | Thêm đoạn thư mới của owner ("Và điều anh luôn muốn nói với em là...") trước lời cảm ơn, agent sửa câu chữ, owner duyệt. Năm câu: tim, anh, hoa nở, bình minh, hai người nắm tay |
 | 24/11 | Owner chốt ý thiệp kéo vừa chúc sinh nhật vừa tỏ tình, mở tại La Mozza, mật mã 1314. Dựng bản khung `thiep.html` với chữ giữ chỗ |
 | 24/11 | Thiệp kéo: đổi thành "Gửi Hoa", màn khoá ghi "Hôm nay là", đưa câu của owner vào lời mở đầu và lời tỏ tình. Cảnh 02: phóng bàn ghế cho cân với người, làm lại GIF |
 | 24/11 | Màn khoá ghi nguyên câu của owner, bỏ cách tách câu ra hai chỗ |

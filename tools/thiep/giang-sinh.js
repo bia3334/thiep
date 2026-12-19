@@ -45,6 +45,8 @@ const THU = [
   { doan: 'Như giọt nước mắt chìm xuống đáy biển thoát khỏi nỗi cô đơn', hu: 'giot' },
   { doan: 'Em có nói trong thư rằng tính em hay lo lắng và sợ một ngày nào đó sẽ không còn bên anh. Anh đoán rằng có thể em thấy bất an về chuyện cũ của anh, hoặc là sự ngăn cản từ gia đình. Anh đã từng nói với em, anh đã gác lại những câu chuyện cũ, còn những câu chuyện hiện tại và tương lai, anh sẽ đứng ra giải quyết. Vì anh nghĩ, sẽ là vợ chồng thì điều đầu tiên chúng ta cần làm là đứng về phía nhau. Và xui cho em, anh là người rất giỏi và thích giải quyết vấn đề.', hu: ['mua', 'mua', 'che', 'den-troi', 'lap-lanh'] },
   { doan: 'Em có hỏi tại sao anh không nôn tới sinh nhật của anh. Bởi vì, từ khi có em anh đã thấy yên lòng. Điều anh nôn nhất có lẽ là được sáng mai thức dậy thấy em bên cạnh. Giáng sinh này, và những giáng sinh sau nữa, anh chỉ muốn ở bên em.', hu: ['em', 'yen', 'binh-minh', 'noel'] },
+  // owner thêm ngày 19/12; agent sửa câu chữ, owner duyệt
+  { doan: 'Và điều anh luôn muốn nói với em là: tình yêu của anh rất dễ thấy. Em có thể thấy nó trong ánh mắt anh, trong từng việc anh làm. Bất cứ điều gì em nghĩ tới, tình yêu anh dành cho em cũng sẽ cố gắng có mặt ở đó. Bởi vì anh luôn mong em hạnh phúc. Em hạnh phúc là anh hạnh phúc.', hu: ['tim', 'anh', 'hoa-no', 'binh-minh', 'chieu'] },
   { doan: 'Cảm ơn em vì đã đến bên anh. Em là món quà to lớn nhất đời anh. Anh sẽ có một sinh nhật và giáng sinh vui vẻ khi bên em.', hu: 'tuyet' },
 ];
 // Thiệp này chỉ có một bản thư. Muốn có bản ngắn thì viết theo mẫu THU_NGAN của tools/thiep/sinh-nhat.js.
