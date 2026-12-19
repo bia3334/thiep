@@ -89,5 +89,8 @@ const NHAC_TEP = { thu: 'sinh-nhat/nhac/thu.mp3', cuoi: 'sinh-nhat/nhac/sinh-nha
 // Màn khoá: nền chuyển màu và màu thanh trình duyệt.
 const MAU_CONG = ['#4E5A8E', '#8F86B4', '#E9B7A6'];
 
-module.exports = { MAT_MA, TIEU_DE_TAB, KHOA, THU, THU_NGAN, NUT, MO_DAU_GOI, MO_DAU_NHAC, LOI_DAN, LOI_CUOI, KY_TEN, GIF_CUOI, MO_TA_GIF,
+// Trang trí màn nhập mật mã (tools/ve-cong.js): 'sinh-nhat'. Bỏ dòng này thì màn khoá chỉ có nền màu.
+const CONG = 'sinh-nhat';
+
+module.exports = { CONG, MAT_MA, TIEU_DE_TAB, KHOA, THU, THU_NGAN, NUT, MO_DAU_GOI, MO_DAU_NHAC, LOI_DAN, LOI_CUOI, KY_TEN, GIF_CUOI, MO_TA_GIF,
   MOC_MAU, DEM, NEN, MAT_TROI, HIEU_UNG, MAU_HIEU_UNG, NHAC_TEP, MAU_CONG };
