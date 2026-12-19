@@ -1757,7 +1757,7 @@ h2{font-family:var(--chu-de);font-weight:500;font-style:italic;font-size:clamp(1
 `;
 
 // tools/ve-hieu-ung.js mượn nét vẽ nhân vật để vẽ hiệu ứng thiệp cùng một phong cách
-module.exports = { INK, coGai, coTrai, la, blob, smoothClosed, smoothOpen, f, datHatGiong: (n) => { seed = n; seed2 = 99; } };
+module.exports = { INK, coGai, coTrai, la, blob, smoothClosed, smoothOpen, f, cayThongNoel, trangNguyen, dayDen, datHatGiong: (n) => { seed = n; seed2 = 99; } };
 
 if (require.main === module) {
 // phông chữ thêu trên tai thỏ và biển tên quán (tạo bằng: node tools/lay-font.js)

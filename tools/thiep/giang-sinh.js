@@ -88,5 +88,8 @@ const NHAC_TEP = { thu: 'giang-sinh/nhac/thu.mp3', cuoi: 'giang-sinh/nhac/giang-
 const CHU_THU = 'tay';
 const MAU_CONG =['#141A46', '#2E2E6E', '#7A5E8E'];
 
-module.exports = { MAT_MA, TIEU_DE_TAB, KHOA, THU, THU_NGAN, NUT, MO_DAU_GOI, MO_DAU_NHAC, LOI_DAN, LOI_CUOI, KY_TEN, GIF_CUOI, MO_TA_GIF,
+// Trang trí màn nhập mật mã (tools/ve-cong.js): 'giang-sinh'. Bỏ dòng này thì màn khoá chỉ có nền màu.
+const CONG = 'giang-sinh';
+
+module.exports = { CONG, MAT_MA, TIEU_DE_TAB, KHOA, THU, THU_NGAN, NUT, MO_DAU_GOI, MO_DAU_NHAC, LOI_DAN, LOI_CUOI, KY_TEN, GIF_CUOI, MO_TA_GIF,
   MOC_MAU, DEM, NEN, MAT_TROI, HIEU_UNG, MAU_HIEU_UNG, NHAC_TEP, MAU_CONG, CHU_THU };

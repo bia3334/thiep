@@ -26,6 +26,7 @@ Mỗi thư mục có:
 - `tools/thiep/*.js`: nội dung từng thiệp: lá thư, mật mã, câu màn khoá, bảng màu trời, nền (`da-lat` hoặc `sai-gon`), đường đi mặt trời, hiệu ứng, nhạc.
 - `tools/lam-gif.js`: chụp từng khung của tranh rồi ghép GIF.
 - `tools/lam-nhac.py [tên thiệp]`: soạn và thu nhạc hộp nhạc (cần numpy, ffmpeg).
+- `tools/ve-cong.js`: trang trí màn nhập mật mã, mỗi thiệp một kiểu (hằng `CONG` trong file thiệp): `sinh-nhat` có cờ, bóng bay, đồi thông, nến; `giang-sinh` có dây đèn, tuyết, nhà thờ, quả châu. `dung-thiep.js` tự gọi.
 - `tools/ve-hieu-ung.js`: hình vẽ của hiệu ứng theo từng câu (thiệp giáng sinh), cùng nét vẽ với tờ tranh cuối. `dung-thiep.js` tự gọi.
 - `tools/chup.js`: chụp tranh và cắt cận để tự soi (ảnh ra `kiem-tra/`, không đưa vào git).
 - `tools/chup-hieu-ung.js [tên thiệp] [số câu...]`: mở khoá thiệp, chụp hiệu ứng của từng câu ở cỡ điện thoại (ảnh ra `kiem-tra/`). Đặt `TL=2` để chụp nét gấp đôi.

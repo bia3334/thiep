@@ -24,10 +24,13 @@ if (!fs.existsSync(TEP_NOI_DUNG)) throw new Error(`Không có tools/thiep/${TEN_
 const {
   MAT_MA, TIEU_DE_TAB, KHOA, THU, THU_NGAN, NUT, MO_DAU_GOI, MO_DAU_NHAC, LOI_DAN, LOI_CUOI, KY_TEN, GIF_CUOI, MO_TA_GIF,
   MOC_MAU, DEM, NEN, MAT_TROI, HIEU_UNG, MAU_HIEU_UNG, NHAC_TEP: NHAC_DUONG, MAU_CONG,
+  CONG, // kiểu trang trí màn nhập mật mã (tools/ve-cong.js)
   CHU_THU, // 'tay': thân thư dùng phông viết tay (Charm) thay cho phông sách
 } = require(TEP_NOI_DUNG);
 // hình vẽ của hiệu ứng theo câu (tools/ve-hieu-ung.js): cùng nét vẽ với tờ tranh cuối
 const HV = HIEU_UNG === 'theo-doan' ? require('./ve-hieu-ung').hieuUng() : { html: '', css: '', ten: [] };
+// trang trí màn nhập mật mã, mỗi thiệp một kiểu
+const CG = require('./ve-cong').cong(CONG);
 // THU_NGAN = null: thiệp chỉ có một bản thư, không có nút đổi bản.
 const CO_BAN_NGAN = Array.isArray(THU_NGAN);
 if (CO_BAN_NGAN && THU_NGAN.length !== THU.length - 1) throw new Error('Bản ngắn phải có đúng một mục cho mỗi đoạn thư, trừ đoạn cuối.');
@@ -433,7 +436,7 @@ ${NEN === 'sai-gon' ? `/* đèn Sài Gòn: sáng dần theo độ tối của tr
   .len{transition:opacity .4s ease;transform:none}
   .to-giay.len,.hien .to-giay.len{transform:none}
   .may,.nhac svg,.cham.sai,.sao .nhay,.nut-nhac.goi-y{animation:none}
-}${HV.css ? '\n' + HV.css : ''}
+}${HV.css ? '\n' + HV.css : ''}${CG.css}
 `;
 
 const NHAC_JS = NHAC ? JSON.stringify(NHAC) : 'null';
@@ -997,10 +1000,11 @@ const THAN = `<!-- ============================================================
 </button>
 
 <div class="cong" id="cong">
+  ${CG.nen}
   <div class="o-khoa">
     <h1>${KHOA.tieuDe.map(esc).join('<br>')}</h1>
     <p class="phu">${esc(KHOA.phu)}</p>
-    <div class="cham" id="cham" aria-hidden="true">${'<span></span>'.repeat(MAT_MA.length)}</div>
+    <div class="cham" id="cham" aria-hidden="true">${[...MAT_MA].map((_, i) => `<span>${CG.cham(i)}</span>`).join('')}</div>
     <p class="bao" id="bao" role="status" aria-live="polite"></p>
     <div class="phim" id="phim">${phim}</div>
   </div>
